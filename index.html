@@ -187,7 +187,7 @@ h1,h2,h3,p{margin:0}
    - 본편 저장소("main-app")는 읽기만 한다. 게임 저장은 따로("malang-game").
    - AI는 이야기만 쓰고, 주사위·체력·돈·레벨·전투 계산은 전부 여기서 한다.
    - API 키는 본편에 넣어 둔 걸 그때그때 읽어서 쓰고(나눠 주는 판은 그 브라우저의 "conn" 칸에만 저장, 실리 판은 키를 아예 안 만짐), 모험 저장·내보내기에는 절대 넣지 않는다. */
-const GAME_VER = 2026122406;
+const GAME_VER = 2026122407;
 /* 판 구분: malang = 본편 옆(/game), share = 남에게 나눠 주는 판(본편과 안 이어짐), st = 나눠 준 판이 실리태번 확장으로 열렸을 때.
    share/build.mjs가 아래 한 줄만 "share"로 바꿔 나눠 줄 판을 만든다 */
 const EDITION = "share";
@@ -429,17 +429,24 @@ const sub = (t, g) => str(t).replace(/\{\{user\}\}|\{user\}|<USER>/gi, () => g.p
 /* ========== 게임 자료 ========== */
 const STATS = ["힘", "민첩", "지혜", "매력"];
 const WORLDS = {
-  fantasy: { name: "검과 마법", desc: "왕국, 던전, 오래된 유적", tone: "정통 판타지 세계. 왕국과 변경 마을, 모험가 길드, 던전과 고대 유적, 마법과 마물이 있다. 화폐는 금화.", gold: "금화", pot: ["회복 물약", "마나 물약"], wp: ["낡은 장검", "손질한 단검", "참나무 지팡이", "은장식 레이피어"], ar: "가죽 갑옷" },
-  murim: { name: "강호", desc: "문파, 비급, 객잔의 소문", tone: "무협 강호. 정파와 사파, 문파와 세가, 객잔과 표국, 내공과 비급이 있다. 말투와 고유명사는 무협 분위기에 맞춘다. 화폐는 은자.", gold: "은자", pot: ["금창약", "소환단"], wp: ["청강검", "비수", "옥피리", "철선"], ar: "질긴 무복" },
-  esper: { name: "이능 도시", desc: "현대 도시, 균열, 헌터", tone: "현대 한국 도시에 균열이 열리고 이능력자(헌터)가 활동하는 세계. 협회, 길드, 등급, 균열 속 괴수가 있다. 스마트폰과 일상도 공존한다. 화폐는 크레딧.", gold: "크레딧", pot: ["응급 앰플", "안정제"], wp: ["합금 블레이드", "전술 단검", "증폭 장갑", "공명 이어셋"], ar: "방호 재킷" },
-  card: { name: "카드 설정 그대로", desc: "카드에 적힌 세계에서 모험", tone: "아래 카드 설정에 적힌 세계와 시대를 그대로 쓴다. 전투와 위험도 그 세계에 어울리는 모습으로 바꾼다.", gold: "돈", pot: ["회복약", "기력제"], wp: ["손에 익은 무기", "작은 칼", "낡은 부적", "가느다란 지팡이"], ar: "튼튼한 겉옷" }
+  fantasy: { name: "검과 마법", desc: "왕국, 던전, 오래된 유적", tone: "정통 판타지 세계. 왕국과 변경 마을, 모험가 길드, 던전과 고대 유적, 마법과 마물이 있다. 화폐는 금화.", gold: "금화", pot: ["회복 물약", "마나 물약"], wp: ["낡은 장검", "손질한 단검", "참나무 지팡이", "은장식 레이피어"], w0: "이 빠진 단검", ar: "낡은 겉옷", seeds: ["영주의 후계 다툼", "말라 가는 강", "사라지는 아이들의 노래", "세금을 걷는 가짜 관리", "문을 닫은 신전", "두 상단의 값싸움", "겨울이 오지 않는 산", "돌아온 전쟁 포로들", "주인 없는 성의 경매", "금지된 약초의 유행"] },
+  murim: { name: "강호", desc: "문파, 비급, 객잔의 소문", tone: "무협 강호. 정파와 사파, 문파와 세가, 객잔과 표국, 내공과 비급이 있다. 말투와 고유명사는 무협 분위기에 맞춘다. 화폐는 은자.", gold: "은자", pot: ["금창약", "소환단"], wp: ["청강검", "비수", "옥피리", "철선"], w0: "손때 묻은 나무 막대", ar: "해진 무복", seeds: ["장문인의 갑작스러운 폐관", "표물 바꿔치기", "이름 없는 비무첩", "의원만 노리는 자객", "두 세가의 깨진 혼약", "가짜 비급을 파는 책방", "강을 막은 수적", "은퇴한 고수를 찾는 사람들", "객잔마다 남는 같은 표식", "관과 무림의 어긋난 약조"] },
+  esper: { name: "이능 도시", desc: "현대 도시, 균열, 헌터", tone: "현대 한국 도시에 균열이 열리고 이능력자(헌터)가 활동하는 세계. 협회, 길드, 등급, 균열 속 괴수가 있다. 스마트폰과 일상도 공존한다. 화폐는 크레딧.", gold: "크레딧", pot: ["응급 앰플", "안정제"], wp: ["합금 블레이드", "전술 단검", "증폭 장갑", "공명 이어셋"], w0: "호신용 삼단봉", ar: "두꺼운 재킷", seeds: ["등급 심사 조작 소문", "닫히지 않는 작은 균열", "헌터 빚을 사들이는 회사", "각성을 숨기는 사람들", "재개발 구역의 실종", "괴수 부산물 암시장", "협회 내부 고발자", "은퇴 헌터들의 야간 모임", "능력이 사라지는 증상", "길드 연습생들의 파업"] },
+  card: { name: "카드 설정 그대로", desc: "카드에 적힌 세계에서 모험", tone: "아래 카드 설정에 적힌 세계와 시대를 그대로 쓴다. 전투와 위험도 그 세계에 어울리는 모습으로 바꾼다.", gold: "돈", pot: ["회복약", "기력제"], wp: ["손에 익은 무기", "작은 칼", "낡은 부적", "가느다란 지팡이"], w0: "작은 칼", ar: "튼튼한 겉옷", seeds: [] }
 };
 const CLASSES = {
   guard: { name: "전사", desc: "튼튼하고 힘이 세요", main: "힘", hp: 34, mp: 6, st: [3, 1, 0, 1], sk: [["강타", 2, "한 명에게 1.8배 피해", "smash"], ["버티기", 2, "이번 차례 피해 ⅓, 체력 6 회복", "brace"]] },
   shade: { name: "도적", desc: "빠르고 빈틈을 잘 노려요", main: "민첩", hp: 27, mp: 8, st: [1, 3, 1, 0], sk: [["급습", 2, "반드시 맞고 1.5배 피해", "ambush"], ["연막", 3, "이번 차례 적 공격이 모두 빗나감", "smoke"]] },
   mage: { name: "술사", desc: "여럿을 한꺼번에 상대해요", main: "지혜", hp: 24, mp: 12, st: [0, 1, 3, 1], sk: [["불꽃", 3, "적 모두에게 피해", "blaze"], ["치유", 3, "가장 다친 사람을 크게 회복", "heal"]] },
-  bard: { name: "이야기꾼", desc: "말솜씨로 사람을 움직여요", main: "매력", hp: 27, mp: 10, st: [0, 1, 1, 3], sk: [["격려", 2, "공격하면서 3번 동안 우리 편 피해 1.5배", "cheer"], ["현혹", 3, "한 명을 두 번 동안 멈추게 함", "charm"]] }
+  bard: { name: "이야기꾼", desc: "말솜씨로 사람을 움직여요", main: "매력", hp: 27, mp: 10, st: [0, 1, 1, 3], sk: [["격려", 2, "공격하면서 3번 동안 우리 편 피해 1.5배", "cheer"], ["현혹", 3, "한 명을 두 번 동안 멈추게 함", "charm"]] },
+  none: { name: "", desc: "", main: "", hp: 30, mp: 8, st: [1, 1, 1, 1], sk: [] } // 새 모험은 모두 여기서 시작. 위 넷은 예전 모험용
 };
+// 이야기에서 배우는 기술: 이름은 AI가 짓고 효과·기력은 여기서 정함
+const EFFS = { "강타": [2, "한 명에게 1.8배 피해", "smash"], "버티기": [2, "이번 차례 피해 ⅓, 체력도 회복", "brace"], "급습": [2, "반드시 맞고 1.5배 피해", "ambush"], "회피": [3, "이번 차례 적 공격이 모두 빗나감", "smoke"], "광역": [3, "적 모두에게 피해", "blaze"], "치유": [3, "가장 다친 사람을 크게 회복", "heal"], "격려": [2, "공격하면서 3번 동안 우리 편 피해 1.5배", "cheer"], "제압": [3, "한 명을 두 번 동안 멈추게 함", "charm"] };
+const effText = k => { const e = Object.values(EFFS).find(x => x[2] === k.eff)[1]; return !k.desc || k.desc === e || CLASSES.guard.sk.concat(CLASSES.shade.sk, CLASSES.mage.sk, CLASSES.bard.sk).some(x => x[2] === k.desc) ? k.desc || e : `${e} · ${k.desc}`; };
+const skMax = lv => Math.min(6, lv + 1);
+const mySt = g => CLASSES[g.cfg.cls].main || STATS[g.s.me.st.indexOf(Math.max(...g.s.me.st))]; // 무기를 휘두를 때 쓰는 능력
+const callName = g => g.s.me.title.name || CLASSES[g.cfg.cls].name;
 const DIFF = { easy: { name: "이야기 위주", dc: -2, en: .7 }, normal: { name: "보통", dc: 0, en: 1 }, hard: { name: "어려움", dc: 2, en: 1.25 } };
 const LENS = { short: ["짧게", "250~450자", 900], mid: ["보통", "500~800자", 1500], long: ["길게", "900~1400자", 2600] };
 const BSTYLE = { btn: ["버튼", "빠르고 AI 값이 안 들어요"], mix: ["섞어서", "버튼도 누르고 글로도 써요"], text: ["글", "매번 AI가 장면으로 써 줘요"] };
@@ -450,14 +457,14 @@ const KINDS = { weapon: "무기", armor: "방어구", use: "소모품", misc: "�
 const needXp = lv => 30 + 20 * (lv - 1);
 
 /* ========== 모험 만들기·정리 ========== */
-function newAdv({ card, persona, role, world, cls, battle, diff, len, wish, startId, cs, arrive, auLife }) {
+function newAdv({ card, persona, role, world, cls, battle, diff, len, wish, startId, cs, arrive, auLife, knack }) {
   const W = WORLDS[world], C = CLASSES[cls], ci = Object.keys(CLASSES).indexOf(cls);
   const it = (name, kind, pow, desc, eff) => ({ id: uid(), name, kind, pow, n: 1, desc, ...(eff ? { eff } : {}) });
-  const wp = it(W.wp[ci], "weapon", 1, /^(shift|au)/.test(coreKind({ world, arrive })) && role === "mate" ? "이 세계에 와서 처음 손에 쥔 무기" : "처음부터 함께한 무기"), am = it(W.ar, "armor", 1, "튼튼한 옷");
+  const wp = it(cls === "none" ? W.w0 : W.wp[ci], "weapon", 1, /^(shift|au)/.test(coreKind({ world, arrive })) && role === "mate" ? "이 세계에 와서 처음 손에 쥔 무기" : "처음부터 함께한 무기"), am = it(W.ar, "armor", 1, "튼튼한 옷");
   const bag = [wp, am, { ...it(W.pot[0], "use", 14, "체력을 회복해요", "hp"), n: 2 }, it(W.pot[1], "use", 6, "기력을 회복해요", "mp")];
   const g = normAdv({
     cs: cs ? clone(cs) : newCs("full"), id: uid(), ver: GAME_VER, created: Date.now(), at: Date.now(), rev: 0, card: clone(card), persona: clone(persona),
-    cfg: { arrive: ["shift", "au"].includes(arrive) && role === "mate" && world !== "card" ? arrive : "native", role, world, cls, battle, diff, len, wish: str(wish).trim(), auLife: str(auLife).trim(), startId: str(startId) },
+    cfg: { arrive: ["shift", "au"].includes(arrive) && role === "mate" && world !== "card" ? arrive : "native", role, world, cls, battle, diff, len, wish: str(wish).trim(), auLife: str(auLife).trim(), knack: str(knack).trim().slice(0, 300), startId: str(startId) },
     s: { me: { lv: 1, xp: 0, hp: C.hp, hpMax: C.hp, mp: C.mp, mpMax: C.mp, st: C.st.slice(), pts: 0, gold: 20, eq: { weapon: wp.id, armor: am.id } }, party: role === "mate" ? [newMate(card.name, "", 1, true)] : [],
       bag, quests: [], place: "", day: 1, phase: 0, battle: null, shop: null, choices: [], notes: [], log: [] }, msgs: [], win: 0, spent: { calls: 0, in: 0, out: 0, usd: 0 }
   });
@@ -472,12 +479,16 @@ function newMate(name, desc, lv, card) { return { id: uid(), name: str(name).sli
 function normAdv(g) {
   if (!g || typeof g !== "object" || !g.s?.me || !g.card || !g.persona) throw new Error("모험 파일이 아니에요.");
   g.id = str(g.id) || uid(); g.rev = num(g.rev); g.at = num(g.at, Date.now()); g.win = Math.max(0, num(g.win));
-  g.cfg = { arrive: "native", role: "mate", world: "fantasy", cls: "guard", battle: "mix", diff: "normal", len: "mid", wish: "", startId: "", ...g.cfg };
+  g.cfg = { arrive: "native", role: "mate", world: "fantasy", cls: "guard", battle: "mix", diff: "normal", len: "mid", wish: "", knack: "", startId: "", ...g.cfg };
   if (!WORLDS[g.cfg.world]) g.cfg.world = "fantasy"; if (!CLASSES[g.cfg.cls]) g.cfg.cls = "guard"; if (!BSTYLE[g.cfg.battle]) g.cfg.battle = "mix"; if (!DIFF[g.cfg.diff]) g.cfg.diff = "normal"; if (!LENS[g.cfg.len]) g.cfg.len = "mid";
   g.cs = normCs(g.cs);
   g.card = { ...pickCard({}), ...g.card, name: str(g.card.name) || "이름 없음", starts: objs(g.card.starts), keywords: objs(g.card.keywords), examples: objs(g.card.examples) }; g.persona = pickPersona(g.persona);
   const s = g.s, m = s.me; ["lv", "xp", "hp", "hpMax", "mp", "mpMax", "pts", "gold"].forEach(k => { m[k] = Math.max(0, Math.round(num(m[k]))); }); m.lv = Math.max(1, m.lv); m.hpMax = Math.max(1, m.hpMax);
   m.st = STATS.map((_, i) => clamp(num(arr(m.st)[i]), 0, 20)); m.eq = { weapon: "", armor: "", ...m.eq };
+  m.sk = (Array.isArray(m.sk) ? objs(m.sk) : CLASSES[g.cfg.cls].sk.map(k => ({ name: k[0], cost: k[1], desc: k[2], eff: k[3] }))).filter(k => Object.values(EFFS).some(e => e[2] === k.eff)).slice(0, 6).map(k => ({ name: str(k.name).slice(0, 24) || "기술", cost: clamp(num(k.cost, 2), 1, 9), desc: str(k.desc).slice(0, 140), eff: k.eff }));
+  m.use = STATS.map((_, i) => clamp(num(arr(m.use)[i]), 0, 99)); m.title = { name: str(m.title?.name).slice(0, 30), desc: str(m.title?.desc).slice(0, 140) };
+  s.folk = objs(s.folk).filter(x => str(x.name).trim()).slice(-60).map(x => ({ name: str(x.name), face: str(x.face), truth: str(x.truth), now: str(x.now), known: !!x.known, day: num(x.day, 1) }));
+  s.moves = objs(s.moves).filter(x => str(x.name).trim()).slice(-5).map(x => ({ name: str(x.name), now: str(x.now), end: str(x.end), step: clamp(num(x.step), 0, 4) }));
   for (const k of ["party", "bag", "quests", "choices"]) s[k] = objs(s[k]);
   s.bag.forEach(x => { x.id = str(x.id) || uid(); x.name = str(x.name); x.kind = KINDS[x.kind] ? x.kind : "misc"; x.n = Math.max(1, num(x.n, 1)); x.pow = num(x.pow); });
   s.party.forEach(p => { p.id = str(p.id) || uid(); p.name = str(p.name); p.hpMax = Math.max(1, num(p.hpMax, 20)); p.hp = clamp(num(p.hp), 0, p.hpMax); p.aff = clamp(num(p.aff), -100, 100); });
@@ -562,6 +573,11 @@ function gainXp(g, n, fx) {
     fx.push({ t: `레벨 업! 지금 레벨 ${m.lv}`, up: 1 }); g.s.notes.push(`${g.persona.name}의 레벨이 ${m.lv}로 올랐다.`);
   }
 }
+// 쓴 능력이 자람: 판정을 여러 번 해 보면 (성공이든 실패든) 조금씩
+function practice(g, c, fx) {
+  const m = g.s.me, i = STATS.indexOf(c?.stat); if (i < 0 || m.st[i] >= 5) return; m.use[i]++;
+  if (m.use[i] >= 2 + 2 * m.st[i]) { m.use[i] = 0; m.st[i]++; fx.push({ t: `여러 번 해 보니 ${J(STATS[i], "이", "가")} 늘었어요 (${m.st[i]})`, up: 1 }); }
+}
 const eqItem = (g, slot) => g.s.bag.find(x => x.id === g.s.me.eq[slot]);
 const isEq = (g, x) => x.id === g.s.me.eq.weapon || x.id === g.s.me.eq.armor;
 function makeItem(g, o) {
@@ -587,7 +603,7 @@ function applyOps(g, o, fx = []) {
   const s = g.s, m = s.me; if (!o || typeof o !== "object") return fx;
   const W = WORLDS[g.cfg.world], find = n => { n = str(n).trim(); return n && s.party.find(p => p.name === n || p.name.includes(n) || n.includes(p.name)); };
   const place = str(o.place).trim().slice(0, 40); if (place) s.place = place;
-  const pass = clamp(Math.round(num(o.pass)), 0, 8); if (pass) { const t = (s.day - 1) * 4 + s.phase + pass; s.day = Math.floor(t / 4) + 1; s.phase = t % 4; }
+  const pass = clamp(Math.round(num(o.pass)), 0, 8); if (pass) { const t = (s.day - 1) * 4 + s.phase + pass, d0 = s.day; s.day = Math.floor(t / 4) + 1; s.phase = t % 4; if (s.day > d0) worldTick(g); }
   if (o.rest === true) { m.hp = m.hpMax; m.mp = m.mpMax; s.party.forEach(p => { p.hp = p.hpMax; }); fx.push({ t: "푹 쉬어서 모두 회복했어요", up: 1 }); }
   for (const j of objs(o.join)) { const p = find(j.name); if (p?.away) { delete p.away; p.hp = p.hpMax; fx.push({ t: `${J(p.name, "이", "가")} 일행이 됐어요`, up: 1 }); } }
   for (const j of objs(o.join)) if (str(j.name).trim() && !find(j.name) && mates(g).length < 3 && j.name !== g.persona.name) { const p = newMate(j.name.trim(), str(j.desc), m.lv); s.party.push(p); fx.push({ t: `${J(p.name, "이", "가")} 함께해요`, up: 1 }); }
@@ -613,11 +629,41 @@ function applyOps(g, o, fx = []) {
       if (st === "done") { const gd = 12 + 6 * m.lv; m.gold += gd; fx.push({ t: `${W.gold} +${gd}`, up: 1 }); gainXp(g, 18 + 6 * m.lv, fx); }
     }
   }
+  // 배운 기술 (한 턴에 하나, 레벨에 맞는 수까지)
+  const lk = objs([].concat(o.learn || [])).find(x => str(x.name).trim());
+  if (lk) {
+    const name = str(lk.name).trim().slice(0, 24), e = EFFS[lk.kind], old = m.sk.find(k => k.name === name);
+    if (e && old) { if (str(lk.desc).trim()) old.desc = str(lk.desc).slice(0, 140); }
+    else if (e && m.sk.length < skMax(m.lv)) { m.sk.push({ name, cost: e[0], desc: str(lk.desc).trim().slice(0, 140) || e[1], eff: e[2] }); fx.push({ t: `익힘: ${name}`, up: 1 }); }
+    else if (e) s.notes.push(`[앱] ${J(name, "은", "는")} 아직 몸에 붙지 않아 싸움에서 쓸 기술이 되지 못했다. 경험이 더 쌓여야 한다.`);
+  }
+  if (o.title && typeof o.title === "object" && str(o.title.name).trim() && (m.lv > 1 || s.log.length >= 8)) { const n = str(o.title.name).trim().slice(0, 30); if (n !== m.title.name) { m.title = { name: n, desc: str(o.title.desc).slice(0, 140) }; fx.push({ t: `사람들이 부르는 이름: ${n}`, up: 1 }); } }
+  // 인물 장부: 숨은 정체는 화면에 안 보여 주고, 들키면(reveal) 보여 줌
+  const who = n => { n = str(n).trim(); return n && (s.folk.find(x => x.name === n) || s.folk.find(x => n.length > 1 && x.name.length > 1 && (x.name.includes(n) || n.includes(x.name)))); };
+  for (const x of objs(o.people).slice(0, 5)) {
+    const name = str(x.name).trim().slice(0, 30); if (!name || name === g.persona.name || s.party.some(p => p.card && p.name === name)) continue;
+    let e = who(name); if (!e) { e = { name, face: "", truth: "", now: "", known: false, day: s.day }; s.folk.push(e); }
+    if (str(x.face).trim()) e.face = str(x.face).trim().slice(0, 120); if (str(x.now).trim()) e.now = str(x.now).trim().slice(0, 160);
+    if (str(x.truth).trim() && !e.truth) e.truth = str(x.truth).trim().slice(0, 240); // 한 번 정한 정체는 못 바꿈
+  }
+  if (s.folk.length > 60) { const i = s.folk.findIndex(x => !x.truth || x.known); s.folk.splice(Math.max(0, i), 1); }
+  for (const n of arr(o.reveal)) { const e = who(n); if (e?.truth && !e.known) { e.known = true; fx.push({ t: `${e.name}의 정체를 알게 됐어요`, up: 1 }); } }
+  for (const x of objs(o.moves).slice(0, 4)) {
+    const name = str(x.name).trim().slice(0, 40); if (!name) continue; const e = s.moves.find(y => y.name === name);
+    if (/끝|end/.test(str(x.state))) { s.moves = s.moves.filter(y => y !== e); continue; }
+    if (e) { if (str(x.now).trim()) e.now = str(x.now).trim().slice(0, 160); } else if (s.moves.length < 4) s.moves.push({ name, now: str(x.now).trim().slice(0, 160), end: str(x.end).trim().slice(0, 160), step: 0 });
+  }
   s.shop = null; if (o.shop && typeof o.shop === "object") { const items = objs(o.shop.items).slice(0, 6).map(i => ({ ...makeItem(g, i), n: 1 })).filter(x => x.name); if (items.length) s.shop = { name: str(o.shop.name).slice(0, 40) || "가게", items }; }
   if (o.battle && typeof o.battle === "object" && startBattle(g, o.battle)) fx.push({ t: "전투가 시작됐어요" });
   const log = str(o.log).trim().slice(0, 200); if (log) { s.log.push({ day: s.day, phase: s.phase, t: log }); if (s.log.length > 300) s.log.shift(); }
   s.choices = objs(o.choices).filter(c => str(c.text).trim()).slice(0, 4).map(c => ({ text: str(c.text).trim().slice(0, 160), ...(STATS.includes(c.stat) ? { stat: c.stat, dc: DCS[c.dc] ? c.dc : "보통" } : {}) }));
   return fx;
+}
+
+// 하루가 지나면 플레이어와 상관없이 세계의 일이 하나 움직임
+function worldTick(g) {
+  const s = g.s, mv = s.moves.filter(x => x.step < 4); if (!mv.length) return; const x = mv[roll(mv.length) - 1], d = roll(6); if (d === 1) return; x.step = Math.min(4, x.step + (d === 6 ? 2 : 1));
+  s.notes.push(x.step >= 4 ? `[세계의 움직임] '${x.name}' 일이 끝내 터졌다${x.end ? ": " + x.end : ""}. 그 결과가 거리·소문·사람들 처지에 드러난다. 마무리되면 moves에서 끝으로 바꾼다.` : `[세계의 움직임] 그사이 '${x.name}' 일이 한 걸음 더 나아갔다(${x.step}/4). 플레이어가 알 만한 곳에 있을 때만 작은 흔적으로 보인다.`);
 }
 
 /* ========== 전투 (AI 안 부름) ========== */
@@ -632,7 +678,7 @@ function startBattle(g, b) {
   return true;
 }
 const alive = b => b.en.filter(e => e.hp > 0);
-const mainSt = g => stMod(g, CLASSES[g.cfg.cls].main);
+const mainSt = g => stMod(g, mySt(g));
 /* 한 차례: 나 → 동료 → 적. 돌려주는 값 = 기록 줄 + 끝났으면 결과 */
 function battleRound(g, act) {
   const s = g.s, m = s.me, b = s.battle, me = g.persona.name, out = [], fx = []; if (!b) return { lines: out, fx };
@@ -644,16 +690,16 @@ function battleRound(g, act) {
   const hit = (e, n, by, verb) => { n = Math.max(1, Math.round(n)); e.hp = Math.max(0, e.hp - n); put(`${by} ${verb} ${e.name}에게 ${n} 피해${e.hp ? "" : ". 쓰러뜨렸다!"}`); };
   const swing = (mult, sure, verb) => { const d = roll(20); if (!sure && (d === 1 || (d !== 20 && d + mainSt(g) + Math.floor(m.lv / 3) < tg.df))) return put(`${me}의 ${verb} 빗나갔다 (주사위 ${d})`); hit(tg, base() * mult * cheer() * (d === 20 ? 2 : 1), `${me}의`, d === 20 ? `${verb} 치명타!` : verb); };
   b.turn++;
-  const sk = act.type === "skill" && CLASSES[g.cfg.cls].sk[act.i];
+  const sk = act.type === "skill" && m.sk[act.i];
   if (sk) {
-    if (m.mp < sk[1]) { b.turn--; return { lines: [], fx, fail: "기력이 모자라요" }; } m.mp -= sk[1];
-    if (sk[3] === "smash") swing(1.8, false, "강타가"); if (sk[3] === "ambush") swing(1.5, true, "급습이");
-    if (sk[3] === "brace") { guard = 1 / 3; const d = Math.min(6 + m.lv, m.hpMax - m.hp); m.hp += d; put(`${J(me, "이", "가")} 버티고 섰다. 체력 ${d} 회복`); }
-    if (sk[3] === "smoke") { smoke = true; put(`${J(me, "이", "가")} 연막을 터뜨렸다`); }
-    if (sk[3] === "blaze") alive(b).forEach(e => hit(e, base() * .85 * cheer(), `${me}의`, "불꽃이"));
-    if (sk[3] === "heal") { const w = hurtMost(g), d = Math.min(10 + 2 * mainSt(g) + m.lv, w.o.hpMax - w.o.hp); w.o.hp += d; put(`${me}의 치유로 ${J(w.name, "이", "가")} 체력 ${d} 회복`); }
-    if (sk[3] === "cheer") { b.cheer = 4; put(`${me}의 격려에 우리 편의 기세가 올랐다`); swing(1, false, "공격이"); }
-    if (sk[3] === "charm") { tg.stun = 2; put(`${J(tg.name, "이", "가")} ${me}의 현혹에 넋을 놓았다`); }
+    if (m.mp < sk.cost) { b.turn--; return { lines: [], fx, fail: "기력이 모자라요" }; } m.mp -= sk.cost; const nm = J(sk.name, "이", "가");
+    if (sk.eff === "smash") swing(1.8, false, nm); if (sk.eff === "ambush") swing(1.5, true, nm);
+    if (sk.eff === "brace") { guard = 1 / 3; const d = Math.min(6 + m.lv, m.hpMax - m.hp); m.hp += d; put(`${sk.name}! ${J(me, "이", "가")} 버티고 섰다. 체력 ${d} 회복`); }
+    if (sk.eff === "smoke") { smoke = true; put(`${sk.name}! 적들이 ${J(me, "을", "를")} 놓쳤다`); }
+    if (sk.eff === "blaze") alive(b).forEach(e => hit(e, base() * .85 * cheer(), `${me}의`, nm));
+    if (sk.eff === "heal") { const w = hurtMost(g), d = Math.min(10 + 2 * mainSt(g) + m.lv, w.o.hpMax - w.o.hp); w.o.hp += d; put(`${me}의 ${sk.name}! ${J(w.name, "이", "가")} 체력 ${d} 회복`); }
+    if (sk.eff === "cheer") { b.cheer = 4; put(`${sk.name}! 우리 편의 기세가 올랐다`); swing(1, false, "공격이"); }
+    if (sk.eff === "charm") { tg.stun = 2; put(`${sk.name}! ${J(tg.name, "이", "가")} 꼼짝하지 못한다`); }
   } else if (act.type === "guard") { guard = .5; const d = Math.min(2, m.mpMax - m.mp); m.mp += d; put(`${J(me, "이", "가")} 방어 자세를 잡았다${d ? `. 기력 ${d} 회복` : ""}`); }
   else if (act.type === "item") { const x = s.bag.find(i => i.id === act.id && i.kind === "use"); if (!x) { b.turn--; return { lines: [], fx, fail: "쓸 물건이 없어요" }; } put(useItem(g, x)); }
   else if (act.type === "flee") { const c = check(g, "민첩", alive(b).some(e => e.rank === "보스") ? "어려움" : "쉬움"); fled = c.ok; put(fled ? `${me} 일행은 무사히 달아났다 (주사위 ${c.die})` : `달아나려 했지만 길이 막혔다 (주사위 ${c.die})`); }
@@ -672,7 +718,7 @@ function battleRound(g, act) {
     if (e.stun > 0) { e.stun--; put(`${J(e.name, "은", "는")} 움직이지 못한다`); continue; }
     if (!e.charge && (e.rank === "강함" || e.rank === "보스") && b.turn > 1 && roll(4) === 1) { e.charge = true; put(`${J(e.name, "이", "가")} 힘을 모은다. 다음 공격이 커 보인다!`); continue; }
     const mult = e.charge ? 2 : 1; e.charge = false;
-    if (smoke) { put(`${e.name}의 공격이 연막 속을 갈랐다`); continue; }
+    if (smoke) { put(`${e.name}의 공격이 허공을 갈랐다`); continue; }
     const up = mates(g).filter(p => p.hp > 0), t = up.length && roll(10) <= 4 ? up[roll(up.length) - 1] : null, d = roll(20);
     const df = t ? 10 : 9 + Math.floor(stMod(g, "민첩") / 2) + am; if (d !== 20 && d + 3 + Math.floor(m.lv / 2) < df) { put(`${e.name}의 공격을 ${J(t ? t.name : me, "이", "가")} 피했다`); continue; }
     const n = Math.max(1, Math.round((e.at + roll(4)) * mult * (t ? 1 : guard))), o = t || m; o.hp = Math.max(0, o.hp - n); put(`${e.name}의 공격으로 ${J(t ? t.name : me, "이", "가")} ${n} 피해${t && !o.hp ? ". 쓰러졌다" : ""}`);
@@ -698,7 +744,7 @@ function endBattle(g, result, lines, fx) {
 }
 // 글로 싸울 때: 무슨 행동인지 낱말로 짐작 (못 알아보면 '자유 행동' = 공격)
 function guessAct(g, text) {
-  const sk = CLASSES[g.cfg.cls].sk.findIndex(k => text.includes(k[0]) && g.s.me.mp >= k[1]); if (sk >= 0) return { type: "skill", i: sk };
+  const sk = g.s.me.sk.findIndex(k => text.includes(k.name) && g.s.me.mp >= k.cost); if (sk >= 0) return { type: "skill", i: sk };
   if (/도망|달아나|도주|후퇴/.test(text)) return { type: "flee" };
   const it = g.s.bag.find(x => x.kind === "use" && text.includes(x.name)); if (it) return { type: "item", id: it.id };
   if (/방어|막아|막는|피하|피한|회피|웅크/.test(text)) return { type: "guard" };
@@ -719,6 +765,15 @@ function systemPrompt(g) {
 - 앞에서 정해진 사실, 가방에 없는 물건, 떠난 인물을 틀리게 쓰지 않는다. 가진 물건과 지난 선택이 나중에 의미를 갖게 한다.
 - 전투는 앱이 계산한다. 싸움이 터지면 적이 덤벼들기 직전까지만 쓰고 battle을 보낸다. 승패를 미리 쓰지 않는다. 전투는 서너 턴에 한 번을 넘기지 않는다.
 
+# 살아 있는 세계
+- 세계는 ${me}를 위해 차려진 무대가 아니다. 사람들은 ${J(me, "이", "가")} 없어도 자기 하루를 살고, 바쁘거나 귀찮으면 상대해 주지 않으며, 저마다 이해관계와 사정이 있다. 보이는 곳 밖에서도 일은 굴러간다.
+- 플레이어는 무엇이든 해 볼 수 있다. 엉뚱한 행동도 막거나 타이르지 말고, 그 세계의 사람·법·돈·소문이 진지하게 반응하게 한다. 제자 되기, 장사, 취직, 도둑질, 연애, 눌러앉기 모두 모험이 된다. 준비한 사건으로 억지로 끌고 가지 않는다.
+- 겉모습과 속이 다른 사람이 있다. 숨은 정체는 people의 truth에 적어 두고 끝까지 지킨다. 본문에서 먼저 밝히거나 설명하지 말고, 지나가면 놓칠 만큼 사소하게 어긋난 점 하나로만 비친다. 플레이어가 캐내거나 정체를 드러낼 만한 일이 터졌을 때 밝혀진다. 플레이어가 눈치채지 못하고 지나쳐도 된다.
+- 반대로 대부분은 그냥 평범한 사람이다. 만나는 사람마다 비밀이나 고수로 만들지 않는다. 새 인물의 속사정은 [세상의 주사위]를 따른다.
+- 세상의 강함은 플레이어 수준에 맞춰지지 않는다. 상대가 안 되는 강자에게 덤비면 battle을 보내지 말고 한순간에 제압당하는 장면으로 쓴다. 죽이지 않는다면 그럴 이유가 있어야 한다.
+- 배움에는 값이 든다. 스승은 거절하고, 시험하고, 허드렛일부터 시킬 수 있다. 며칠·몇 번의 장면을 거쳐 몸에 붙었을 때 learn을 보낸다. 스스로 싸우고 부딪치며 깨우쳐도 된다.
+- 한 일은 남는다. 도운 사람, 속인 사람, 어긴 약속이 소문·빚·원한·도움으로 뒤늦게 돌아온다.
+
 # 쓰는 형식
 - 본문 분량은 ${LENS[g.cfg.len][1]}.
 - 서술은 그냥 문장으로 쓴다. 대사는 줄을 바꿔 \`이름 | "대사"\` 한 줄로 쓴다. 별표·머리말·이모지는 쓰지 않는다.
@@ -730,13 +785,16 @@ function systemPrompt(g) {
 <card>\n${(useCore(g) ? g.cs.core.text : sub(g.card.setting, g)) || g.card.oneLiner || "(설정 없음. 이름에 어울리게 만든다)"}\n</card>`,
   !useCore(g) && g.card.examples.length ? `# 말투 참고\n${g.card.examples.map(e => sub(e.char, g)).join("\n---\n")}` : "",
   isShift(g) ? shiftPrompt(g) : isAu(g) ? auPrompt(g) : "",
-  `# 플레이어: ${me}\n${sub(g.persona.info, g) || "(특별한 설정 없음)"}\n직업: ${C.name}`,
+  `# 플레이어: ${me}\n${sub(g.persona.info, g) || "(특별한 설정 없음)"}${g.cfg.knack ? `\n할 줄 아는 것: ${g.cfg.knack}` : ""}\n${C.name ? `직업: ${C.name}` : `정해진 직업이 없다. 설정에 적힌 만큼만 할 줄 아는 사람이다. 무엇이 될지는 ${J(me, "이", "가")} 하는 일로 정해진다. 직업을 고르라고 하거나 정해 주지 않는다.`}`,
   `# 상태 블록
 본문이 끝나면 반드시 <game> 블록 하나를 JSON으로 쓴다. 이번 턴에 실제로 바뀐 칸만 넣고, log와 choices는 항상 넣는다.
 <game>{"place":"장소가 바뀌었을 때만","pass":0,"hp":0,"mp":0,"gold":0,"rest":false,
 "party":[{"name":"루나","aff":2,"hp":0}],"join":[{"name":"","desc":"한 줄 소개"}],"leave":["이름"],
 "items":[{"name":"","kind":"weapon|armor|use|misc","tier":1,"effect":"hp|mp","desc":"한 줄"}],"lost":["물건 이름"],
 "quests":[{"name":"","goal":"다음에 할 일","state":"진행|완료|실패"}],
+"people":[{"name":"","face":"겉으로 보이는 모습과 하는 일","truth":"숨은 정체나 속사정(있을 때만)","now":"지금 속마음·하려는 일"}],"reveal":["정체가 드러난 사람 이름"],
+"learn":{"name":"","kind":"강타|버티기|급습|회피|광역|치유|격려|제압","desc":"한 줄"},"title":{"name":"","desc":"왜 그렇게 불리는지"},
+"moves":[{"name":"","now":"지금 어디까지 왔는지","end":"아무도 막지 않으면 벌어질 일","state":"진행|끝"}],
 "shop":{"name":"","items":[{"name":"","kind":"use","tier":1,"desc":""}]},
 "battle":{"enemies":[{"name":"","rank":"약함|보통|강함|보스","n":1}],"lines":{"루나":{"attack":"","hurt":"","low":"","win":""}}},
 "log":"이번 턴을 한 문장으로","choices":[{"text":"","stat":"힘","dc":"보통"}]}</game>
@@ -745,6 +803,11 @@ function systemPrompt(g) {
 - party.aff: 호감 변화 −5~+5. 그럴 만한 일이 있을 때만, 보통 ±1~2. party는 동료 이름만.
 - join: 함께 다니기로 했을 때만(최대 3명). items·lost: 실제로 손에 넣거나 잃은 것. tier 1~3, 3은 아주 귀한 것.
 - quests: 새 목표가 생기거나 달라졌을 때. 이름은 끝까지 똑같이 쓴다. 한 번에 진행 중인 것은 3개 안팎.
+- people: 이름 있는 인물이 새로 나오거나 처지가 바뀌었을 때만. 플레이어에게 안 보이는 장부라서 truth에 숨은 것을 그대로 적는다. face에는 숨은 것을 적지 않는다. 본문에서 이름을 모르면 "객잔 주인"처럼 적는다.
+- reveal: 본문에서 ${J(me, "이", "가")} 그 사람의 truth를 확실히 알게 된 턴에만.
+- learn: 배우거나 깨우친 기술 하나. 이름은 이 세계와 배운 사연에 어울리게 짓고, kind는 싸울 때 효과가 가장 가까운 것. 드물게.
+- title: 사람들이 ${J(me, "을", "를")} 부르기 시작한 별명. 직접 한 일이 소문난 뒤에만, 아주 드물게. 거창한 칭호보다 그 일이 떠오르는 말로.
+- moves: ${J(me, "과", "와")} 상관없이 벌어지는 일, 최대 4개. 역시 안 보이는 장부다. 앱이 날마다 조금씩 진행시킨다.
 - shop: 가게에서 물건을 고르는 장면일 때만. 값은 앱이 매긴다.
 - battle: 바로 싸움이 시작될 때만. 적은 1~4명, 대부분 약함·보통. lines에는 동료가 싸우면서 할 짧은 대사(공격·다침·위험·승리)를 말투에 맞게 쓴다.
 - choices: 서로 결과가 다른 행동 3개, ${me}의 처지에서 짧게. 실패할 수 있는 일에만 stat(힘|민첩|지혜|매력)과 dc(쉬움|보통|어려움|매우 어려움)를 넣고, 하나쯤은 판정 없이 되는 일로 둔다. battle을 보낼 때는 빈 배열.`].filter(Boolean).join("\n\n");
@@ -781,10 +844,18 @@ function stateText(g) {
   return `[현재 상태 · 앱이 계산함]
 ${s.day}일째 ${PHASES[s.phase]} · 장소: ${s.place || "아직 정해지지 않음"}
 ${g.persona.name}: 레벨 ${m.lv}, 체력 ${m.hp}/${m.hpMax}, 기력 ${m.mp}/${m.mpMax}, ${STATS.map((n, i) => n + " " + m.st[i]).join(" ")}, ${W.gold} ${m.gold}
+${m.title.name ? `사람들이 부르는 이름: ${m.title.name}${m.title.desc ? ` (${m.title.desc})` : ""}\n` : ""}익힌 기술: ${m.sk.map(k => k.name + (k.desc ? `(${k.desc})` : "")).join(", ") || "없음"}
 장비: ${["weapon", "armor"].map(k => eqItem(g, k)?.name).filter(Boolean).join(", ") || "없음"} · 가방: ${s.bag.filter(x => !isEq(g, x)).map(x => x.name + (x.n > 1 ? "×" + x.n : "")).join(", ") || "비었음"}
 ${s.party.some(p => p.away) ? `아는 사람(아직 일행 아님): ${s.party.filter(p => p.away).map(p => `${p.name}(호감 ${p.aff} ${affName(p.aff)})`).join(" / ")}\n` : ""}동료: ${mates(g).map(p => `${p.name}(체력 ${p.hp}/${p.hpMax}, 호감 ${p.aff} ${affName(p.aff)}${p.desc ? ", " + p.desc : ""})`).join(" / ") || "없음"}
 진행 중 퀘스트: ${on.map(q => q.name + (q.goal ? ": " + q.goal : "")).join(" / ") || "없음"}${done.length ? `\n끝낸 퀘스트: ${done.map(q => q.name).join(", ")}` : ""}`;
 }
+// 플레이어 화면에는 안 나오는 장부. 숨은 정체가 있는 사람 + 요즘 나온 사람만
+function ledgerText(g, recent) {
+  const s = g.s, pick = s.folk.filter((x, i) => (x.truth && !x.known) || recent.includes(x.name) || i >= s.folk.length - 8).slice(-24);
+  return [pick.length ? `[인물 장부 · 플레이어는 못 봄]\n${pick.map(x => `- ${x.name}: ${x.face || "?"}${x.truth ? x.known ? ` | 정체(들킴): ${x.truth}` : ` | 숨은 정체(아직 모름, 먼저 밝히지 말 것): ${x.truth}` : ""}${x.now ? ` | 지금: ${x.now}` : ""}`).join("\n")}` : "",
+    s.moves.length ? `[세계의 움직임 · 플레이어는 못 봄]\n${s.moves.map(x => `- ${x.name} (${x.step}/4): ${x.now}${x.end ? ` → 그냥 두면: ${x.end}` : ""}`).join("\n")}` : ""].filter(Boolean).join("\n\n");
+}
+const omenText = n => "[세상의 주사위] 이번에 새 인물을 만들게 되면, 그중 가장 눈에 띄는 한 명은 " + (n <= 60 ? "평범한 사람이다. 숨은 것이 없다." : n <= 85 ? "작은 속사정이 있다(빚, 거짓말, 짝사랑, 도망 중 같은 것)." : n <= 96 ? "겉보기와 전혀 다른 실력이나 신분을 숨기고 있다." : "이 세계의 판도를 흔들 만한 정체를 숨기고 있다. 겉모습은 오히려 더 하찮다.") + " 나머지는 평범하다. 새 인물이 필요 없으면 무시한다.";
 const linesText = l => arr(l).map(x => x.who ? `${x.who}: "${x.t}"` : x.t).join("\n");
 function userText(g, m, last) {
   const me = g.persona.name, p = [];
@@ -796,9 +867,11 @@ function userText(g, m, last) {
   else if (m.die && last) { const d = DIFF[g.cfg.diff].dc; p.push(`[준비된 주사위] ${m.die}${m.die === 20 ? " (무조건 대성공)" : m.die === 1 ? " (무조건 대실패)" : ""} → 능력치를 더하면 ${STATS.map((n, i) => `${n} ${m.die + g.s.me.st[i]}`).join(", ")}. 목표: ${Object.entries(DCS).map(([k, v]) => `${k} ${v + d}`).join(", ")}.
 이 행동이 실패할 수도 있는 일이면, 답 맨 첫 줄에 <check stat="능력치" dc="난이도"/> 를 쓰고 합계가 목표 이상일 때만 성공으로 쓴다. 난이도는 주사위를 보고 바꾸지 말고 일의 어려움만으로 정한다. 말 걸기·둘러보기·이동처럼 그냥 되는 일이면 주사위를 무시하고 <check>도 쓰지 않는다.`); }
   else if (!m.open && !m.cont && last) p.push("(판정 없이 되는 행동이다.)");
+  if (last && m.omen && !m.battle) p.push(omenText(m.omen));
   return p.join("\n\n");
 }
-function openText(g) {
+function openText(g) { return openScene(g) + `\n이 고장에서 ${g.persona.name}${hasFinal(g.persona.name) ? "과" : "와"} 상관없이 이미 굴러가고 있는 일 두세 가지를 moves에 적어 둔다.${arr(g.seeds).length ? ` 씨앗: ${g.seeds.join(", ")}. 말 그대로 쓰지 말고 이 고장 사람들의 구체적인 사정으로 바꾼다.` : ""} 마왕의 부활·고대의 봉인·예언의 용사 같은 뻔한 큰일은 피한다. 본문에서는 설명하지 않는다.`; }
+function openScene(g) {
   const st = g.cfg.startId && g.card.starts.find(x => x.id === g.cfg.startId), me = g.persona.name;
   if (isAu(g)) return `[모험의 시작 · 이 세계의 ${g.card.name}]\n첫 장면을 쓴다. ${J(me, "이", "가")} 원래 세계에서 혼자 넘어와 이 세계에 막 떨어진 참이다. 넘어온 순간은 한두 문장으로 짧게 하고, 흔한 교통사고나 빛나는 마법진은 피한다. 낯선 풍경 속에서 ${J(g.card.name, "과", "와")} 똑같은 얼굴, 똑같은 목소리의 사람을 마주치게 한다. 그 사람은 이 세계의 자기 일을 하던 중이고, ${J(me, "을", "를")} 처음 보는 사람으로 대한다. 성격이 드러나는 첫 대사를 넣고, 서로 그냥 지나칠 수 없는 일 하나를 눈앞에 던진다. 가방에 있는 무기와 옷은 도착한 자리에서 손에 들어온 것으로 자연스럽게 처리한다. place와 첫 quests를 꼭 넣고, 전투와 join은 넣지 않는다. choices 하나는 원래 세계 이야기를 꺼내는 행동으로 한다.`;
   if (isShift(g)) return `[모험의 시작 · 차원이동]\n첫 장면을 쓴다. ${J(g.card.name, "과", "와")} ${J(me, "이", "가")} 원래 세계에서 평소처럼 함께 있던(처음 만난 사이라면 막 마주친) 순간을 두세 문장으로 짧게 보여 주고, 예고 없이 이 세계로 휘말리게 한다. 휘말리는 방식은 두 사람의 일상에서 자연스럽게 나온 새로운 것으로 하고, 흔한 교통사고나 빛나는 마법진은 피한다. 도착한 곳의 풍경·냄새·소리로 다른 세계임을 느끼게 하고, ${g.card.name}의 성격다운 첫 반응을 행동과 대사로 보여 준다. 가방에 있는 무기와 옷은 도착한 자리에서 손에 들어온 것으로 자연스럽게 처리한다. 두 사람이 가만히 있을 수 없는 일 하나를 눈앞에 던진다. place와 첫 quests를 꼭 넣되, 첫 퀘스트는 당장 해결할 눈앞의 일로 한다. 전투로 시작하지 않는다. choices에는 ${J(g.card.name, "을", "를")} 대하는 행동도 하나 넣는다.`;
@@ -818,7 +891,8 @@ function buildReq(g) {
   if (messages[0]?.role === "assistant") messages.unshift({ role: "user", content: "(앞 이야기는 일지에 있다)" });
   const recent = list.slice(-4).map(m => m.text || "").join("\n") + g.s.place, kws = useCore(g) ? [] : g.card.keywords.filter(k => k.always || k.keys.split(",").some(t => kwHit(recent, t))).slice(0, 10);
   const log = g.s.log.length > 90 ? [...g.s.log.slice(0, 20), ...g.s.log.slice(-70)] : g.s.log;
-  add("user", [log.length ? `[모험 일지]\n${log.map(l => `${l.day}일째 ${PHASES[l.phase] || ""}: ${l.t}`).join("\n")}` : "", kws.length ? `[관련 설정]\n${kws.map(k => sub(k.info, g)).join("\n\n")}` : "", stateText(g), userText(g, last, true), "본문 뒤에 <game> 블록을 잊지 않는다."].filter(Boolean).join("\n\n"));
+  const led = ledgerText(g, recent);
+  add("user", [log.length ? `[모험 일지]\n${log.map(l => `${l.day}일째 ${PHASES[l.phase] || ""}: ${l.t}`).join("\n")}` : "", kws.length ? `[관련 설정]\n${kws.map(k => sub(k.info, g)).join("\n\n")}` : "", stateText(g), led, userText(g, last, true), "본문 뒤에 <game> 블록을 잊지 않는다."].filter(Boolean).join("\n\n"));
   return { system: systemPrompt(g), messages };
 }
 /* 답 읽기: <check> → 본문 → <game>{…}</game> */
@@ -916,6 +990,7 @@ async function turn(g, inp) {
   if (inp.open) m.open = true; else if (inp.cont) m.cont = true;
   else if (g.s.battle) { let r = battleRound(g, guessAct(g, m.text)); if (r.fail) r = battleRound(g, { type: "free" }); m.battle = { lines: r.lines, end: r.end || "", endText: r.endText || "" }; m.fx = r.fx; }
   else if (inp.stat) m.chk = check(g, inp.stat, inp.dc); else if (!inp.plain) m.die = roll(20);
+  if (!g.s.battle && !m.battle) m.omen = roll(100); if (m.open) { const a = WORLDS[g.cfg.world].seeds.slice(); g.seeds = []; while (a.length && g.seeds.length < 2) g.seeds.push(...a.splice(roll(a.length) - 1, 1)); }
   m.notes = g.s.notes; g.s.notes = []; g.s.choices = []; m.post = snapS(g); g.msgs.push(m); trimSnaps(g); UI.rolled = m.id; save(g); render(true);
   await reply(g);
 }
@@ -924,12 +999,13 @@ async function reply(g) {
   busy = g; UI.err = ""; UI.live = ""; ctl = new AbortController(); render(true);
   try { wake = await navigator.wakeLock?.request("screen"); } catch {}
   try {
-    const r = await callAI({ ...buildReq(g), maxOut: LENS[g.cfg.len][2] + 900, signal: ctl.signal, sid: g.id, names: [g.persona.name, g.card.name], onText: t => {
+    const r = await callAI({ ...buildReq(g), maxOut: LENS[g.cfg.len][2] + 1500, signal: ctl.signal, sid: g.id, names: [g.persona.name, g.card.name], onText: t => {
       if (m.die && !m.chk) { const c = parseReply(t).chk; if (c) { m.chk = check(g, c.stat, c.dc, m.die); UI.rolled = m.id; if (UI.g === g) render(true); } }
       UI.live = storyOnly(t); if (UI.g === g) paintLive();
     } });
     const p = parseReply(r.text), fighting = !!g.s.battle, before = g.s.place;
     const fx = applyOps(g, fighting ? { choices: arr(p.ops?.choices).map(c => ({ text: c?.text })) } : p.ops || {});
+    if (m.chk) practice(g, m.chk, fx);
     g.msgs.push({ id: uid(), role: "ai", raw: r.text.trim(), text: p.text, fx, ...(g.s.place !== before && g.s.place ? { place: g.s.place, day: g.s.day, phase: g.s.phase } : {}), ...(p.ops ? {} : { bad: true }) });
     if (g.s.battle && !fighting) g.s.choices = [];
     g.spent.calls++; g.spent.in += r.u.in + (r.u.cr || 0) + (r.u.cw || 0); g.spent.out += r.u.out; g.spent.usd += r.u.usd || 0; g.last = { model: r.model, usd: r.u.usd ?? null };
@@ -938,8 +1014,8 @@ async function reply(g) {
   finally { busy = null; ctl = null; UI.live = ""; try { wake?.release(); } catch {} wake = null; if (UI.g === g) { render(); follow(); } }
 }
 const lastUser = g => { for (let i = g.msgs.length - 1; i >= 0; i--) if (g.msgs[i].role === "user") return i; return -1; };
-function undo(g) { const i = lastUser(g), m = g.msgs[i]; if (busy || !m?.pre || m.open) return false; g.s = m.pre; g.msgs.length = i; g.win = Math.min(g.win, Math.max(0, i - 1)); UI.err = ""; if (m.text) UI.draft = m.text; save(g); render(); return true; }
-function regen(g) { const i = lastUser(g), m = g.msgs[i]; if (busy || !m?.post) return; g.s = clone(m.post); g.msgs.length = i + 1; if (m.die) delete m.chk; g.win = Math.min(g.win, i); return reply(g); }
+function undo(g) { const i = lastUser(g), m = g.msgs[i]; if (busy || !m?.pre || m.open) return false; g.s = m.pre; g.msgs.length = i; normAdv(g); g.win = Math.min(g.win, Math.max(0, i - 1)); UI.err = ""; if (m.text) UI.draft = m.text; save(g); render(); return true; }
+function regen(g) { const i = lastUser(g), m = g.msgs[i]; if (busy || !m?.post) return; g.s = clone(m.post); g.msgs.length = i + 1; normAdv(g); if (m.die) delete m.chk; g.win = Math.min(g.win, i); return reply(g); }
 function act(g, a) { // 버튼 전투
   if (busy || !g.s.battle || g.stale) return; const b = g.s.battle, n = b.turn + 1, r = battleRound(g, a); if (r.fail) return toast(r.fail);
   let m = g.msgs[g.msgs.length - 1]; if (m?.role !== "battle" || m.end) g.msgs.push(m = { id: uid(), role: "battle", lines: [], rounds: [] });
@@ -978,7 +1054,7 @@ function homeView() {
     noKey ? h("div", { class: "note", style: { margin: "20px 0 0" } }, h("b", {}, "AI 연결이 아직 없어요."), " ", ED === "malang" ? [h("a", { href: "./" }, "본편"), "의 설정에서 API 키를 한 번 넣으면 여기서도 바로 쓸 수 있어요."] : ED === "st" ? "실리태번에서 AI를 연결하면 여기서도 그대로 써요." : ["가지고 있는 API 키를 한 번 넣으면 돼요.", h("div", { style: { marginTop: "10px" } }, h("button", { class: "sm", onclick: () => connMenu() }, "연결하기"))]) : null,
     none && !UI.list.length ? h("div", { class: "empty" }, "아직 캐릭터가 없어요. 실리태번 카드를 넣거나, 이름과 성격을 적어서 직접 만들 수 있어요.", h("div", { style: { marginTop: "14px" } }, h("button", { onclick: () => { startForm(); openMake("card"); } }, "새 캐릭터 만들기"))) : null,
     h("div", { class: "advs" }, UI.list.map(g => h("div", { class: "advwrap" }, h("button", { class: "adv", onclick: () => openAdv(g) }, pic(g.card.img, g.card.name, ""),
-      h("div", { style: { minWidth: 0, paddingRight: "26px" } }, h("h3", { class: "cut" }, g.card.name), h("div", { class: "muted small" }, `${WORLDS[g.cfg.world].name} · ${g.persona.name} · ${CLASSES[g.cfg.cls].name} 레벨 ${g.s.me.lv}`), h("div", { class: "small cut", style: { marginTop: "5px" } }, g.s.log.at(-1)?.t || "아직 시작 전이에요"))),
+      h("div", { style: { minWidth: 0, paddingRight: "26px" } }, h("h3", { class: "cut" }, g.card.name), h("div", { class: "muted small" }, `${WORLDS[g.cfg.world].name} · ${g.persona.name} · ${[callName(g), "레벨 " + g.s.me.lv].filter(Boolean).join(" ")}`), h("div", { class: "small cut", style: { marginTop: "5px" } }, g.s.log.at(-1)?.t || "아직 시작 전이에요"))),
       h("button", { class: "bare", "aria-label": g.card.name + " 모험 메뉴", onclick: () => advMenu(g) }, ic("dots")))))));
 }
 function advMenu(g) {
@@ -1052,7 +1128,7 @@ function connMenu(after) {
 }
 
 /* ---------- 새 모험 ---------- */
-function startForm() { const ps = allPersonas(), d = M.set().defaultPersona; UI.f = { card: "", persona: (ps.find(p => p.id === d) || ps[0])?.id || "", role: "mate", world: "fantasy", cls: "guard", battle: "mix", diff: "normal", len: "mid", wish: "", startId: "", q: "", auLife: "", cs: newCs("core"), arrive: "shift", err: "" }; if (ED === "st" && SV.cur) choose(SV.cur); M.pics([...allCards().map(c => c.img), ...ps.map(p => p.img)]).then(() => { if (UI.view === "new") render(); }); }
+function startForm() { const ps = allPersonas(), d = M.set().defaultPersona; UI.f = { card: "", persona: (ps.find(p => p.id === d) || ps[0])?.id || "", role: "mate", world: "fantasy", cls: "none", battle: "mix", diff: "normal", len: "mid", wish: "", knack: "", startId: "", q: "", auLife: "", cs: newCs("core"), arrive: "shift", err: "" }; if (ED === "st" && SV.cur) choose(SV.cur); M.pics([...allCards().map(c => c.img), ...ps.map(p => p.img)]).then(() => { if (UI.view === "new") render(); }); }
 function newView() {
   const f = UI.f, cards = allCards(), c = cards.find(x => x.id === f.card), ps = allPersonas(), meNow = ps.find(p => p.id === f.persona), set = o => { Object.assign(f, o); render(); };
   const opt = (k, v, name, desc) => h("button", { class: "opt" + (f[k] === v ? " on" : ""), "aria-pressed": f[k] === v ? "true" : "false", onclick: () => set({ [k]: v, ...(coreKind({ ...f, [k]: v }) !== coreKind(f) ? { cs: { ...f.cs, core: null } } : {}) }) }, h("b", {}, name), h("span", {}, desc));
@@ -1069,10 +1145,10 @@ function newView() {
     c && f.role === "mate" && f.world !== "card" ? h("div", { class: "sec" }, h("h2", {}, "이 세계에 어떻게 들어가나요?"), h("div", { class: "opts" }, opt("arrive", "shift", "함께 차원이동", "원래 세계의 기억과 관계를 그대로 가진 채 낯선 세계에 휘말려요"), opt("arrive", "au", "이 세계의 그 사람", "여기서 태어나 자란 AU예요. 나만 원래 사이를 기억하고, 호감을 쌓아 동료로 만들어요"))) : null,
     c?.own && coreKind(f).startsWith("au") ? h("div", { class: "sec" }, h("h2", {}, "이 세계에서는 어떤 사람인가요? (비우면 AI가 지어요)"), h("textarea", { rows: 3, placeholder: "예: 항구 길드의 의뢰 접수원. 밤에는 몰래 유물을 찾아다닌다", value: f.auLife, oninput: e => { f.auLife = e.target.value; } })) : null,
     c && !c.own && !c.far && f.role === "mate" ? h("div", { class: "sec" }, h("h2", {}, "카드에서 무엇을 데려올까요?"), coreBox(f.cs, () => ({ card: c, persona: ps.find(p => p.id === f.persona), world: coreKind(f) }), { changed: () => { if (UI.view === "new") render(); }, spent: u => { (f.spent = f.spent || []).push(u); }, persona: id => { if (ps.some(p => p.id === id)) f.persona = id; } })) : null,
-    h("div", { class: "sec" }, h("h2", {}, "직업"), h("div", { class: "opts" }, Object.entries(CLASSES).map(([k, x]) => opt("cls", k, x.name, `${x.desc}. ${x.sk.map(s => s[0]).join(", ")}`)))),
+    h("div", { class: "sec" }, h("h2", {}, "할 줄 아는 것 (안 써도 돼요)"), h("textarea", { rows: 2, placeholder: "예: 응급 처치를 할 줄 안다. 칼은 한 번도 안 잡아 봤다", value: f.knack, oninput: e => { f.knack = e.target.value; } }), h("p", { class: "small muted", style: { marginTop: "10px" } }, "직업은 고르지 않아요. 모험에서 한 일에 따라 능력이 자라고, 기술을 배우고, 별명이 붙어요.")),
     h("div", { class: "sec" }, h("h2", {}, "놀이 방식"), h("div", { class: "set" }, cfgRows(f, set)), h("p", { class: "small muted", style: { marginTop: "10px" } }, "나중에 언제든 바꿀 수 있어요.")),
     h("div", { class: "sec" }, h("h2", {}, "바라는 모험 (안 써도 돼요)"), h("textarea", { rows: 3, placeholder: "예: 안개 낀 항구 도시에서 사라진 사람을 찾는 이야기", value: f.wish, oninput: e => { f.wish = e.target.value; } })),
-    h("div", { class: "gobar" }, h("div", { class: "grow small muted cut" }, c ? !meNow ? "내 프로필을 고르거나 만들어 주세요" : `${c.name} · ${WORLDS[f.world].name} · ${CLASSES[f.cls].name}` : "먼저 캐릭터를 고르거나 만들어 주세요"), h("button", { class: "pri", disabled: !c || c.far || !meNow || !!coreBusy, onclick: async () => {
+    h("div", { class: "gobar" }, h("div", { class: "grow small muted cut" }, c ? !meNow ? "내 프로필을 고르거나 만들어 주세요" : `${c.name} · ${WORLDS[f.world].name}` : "먼저 캐릭터를 고르거나 만들어 주세요"), h("button", { class: "pri", disabled: !c || c.far || !meNow || !!coreBusy, onclick: async () => {
       const persona = ps.find(p => p.id === f.persona), cs = f.cs;
       if (f.role === "mate" && cs.src === "core" && !str(cs.core?.text).trim()) { try { const p = getCore(cs, { card: c, persona, world: coreKind(f) }, u => { (f.spent = f.spent || []).push(u); }); render(); await p; } catch (e) { cs.err = e.message; if (UI.view === "new") { render(); document.querySelector("#coreErr")?.scrollIntoView({ block: "center" }); } return; } if (UI.view !== "new" || UI.f !== f || f.cs !== cs) return; }
       const g = newAdv({ ...f, card: c, persona }); arr(f.spent).forEach(u => addSpent(g, u)); await save(g); openAdv(g);
@@ -1127,19 +1203,22 @@ function playView() {
         h("button", { class: "bare", "aria-label": "한 턴 되돌리기", title: "한 턴 되돌리기", disabled: !!busy || g.msgs.filter(x => x.role === "user").length < 2, onclick: () => askUndo(g) }, ic("undo")), h("button", { class: "bare", "aria-label": "메뉴", onclick: () => playMenu(g) }, ic("dots"))),
       h("button", { class: "vit", "aria-label": "상태·가방·퀘스트·일지 열기", onclick: () => { modal("모험 수첩", h("div", { "data-sheet": "1" }, sheetBody(g)), true); } }, h("div", { class: "bars" }, h("div", { class: "row small num" }, h("b", { class: "cut", style: { fontWeight: 650 } }, g.persona.name), h("span", { class: "muted" }, `Lv ${m.lv}`), h("span", { class: "grow" }), h("span", {}, `체력 ${m.hp}/${m.hpMax}`), h("span", { class: "muted" }, `기력 ${m.mp}`)), bar(m.hp, m.hpMax), bar(m.mp, m.mpMax, "mp")), s.party.map(p => h("div", { style: { width: "34px" } }, p.card ? pic(g.card.img, p.name, "av") : pic("", p.name, "av"), h("div", { style: { marginTop: "3px" } }, p.away ? bar(Math.max(0, p.aff), 100, "af") : bar(p.hp, p.hpMax))))),
       storyView(g), actView(g)),
-    h("aside", { class: "right", "data-sc": "right" + UI.tab, "aria-label": "가방·퀘스트·일지" }, tabsPane(g, ["가방", "퀘스트", "일지"])));
+    h("aside", { class: "right", "data-sc": "right" + UI.tab, "aria-label": "가방·퀘스트·일지" }, tabsPane(g, ["가방", "퀘스트", "인물", "일지"])));
 }
-function sheetBody(g) { return tabsPane(g, ["상태", "가방", "퀘스트", "일지"]); }
+function sheetBody(g) { return tabsPane(g, ["상태", "가방", "퀘스트", "인물", "일지"]); }
 function statusPane(g, big) {
-  const m = g.s.me, mates = g.s.party, C = CLASSES[g.cfg.cls];
+  const m = g.s.me, mates = g.s.party;
   const ln = (t, v, max, c) => h("div", { class: "ln num" }, h("span", { class: "muted" }, t), bar(v, max, c), h("span", {}, `${v}/${max}`));
   const mate = (p, i) => h("div", { class: "who", style: i ? { marginTop: "18px" } : {} }, big && p.card ? pic(g.card.img, p.name, "big") : null, h("div", { class: "row" }, big && p.card ? null : pic(p.card ? g.card.img : "", p.name, "av"), h("h3", { class: "cut" }, p.name)), p.desc ? h("p", { class: "small muted" }, p.desc) : null, p.away ? h("p", { class: "small muted" }, "아직 일행이 아니에요") : ln("체력", p.hp, p.hpMax), h("div", { class: "ln num" }, h("span", { class: "muted" }, "호감"), bar(Math.max(0, p.aff), 100, "af"), h("span", {}, `${affName(p.aff)} ${p.aff}`)));
-  const me = h("div", { class: "who" }, h("div", { class: "row" }, pic(g.persona.img, g.persona.name, "av"), h("div", { class: "grow" }, h("h3", { class: "cut" }, g.persona.name), h("div", { class: "small muted" }, `${C.name} · 레벨 ${m.lv}`))),
+  const me = h("div", { class: "who" }, h("div", { class: "row" }, pic(g.persona.img, g.persona.name, "av"), h("div", { class: "grow" }, h("h3", { class: "cut" }, g.persona.name), h("div", { class: "small muted" }, [callName(g), "레벨 " + m.lv].filter(Boolean).join(" · ")), m.title.name && !busy ? h("button", { class: "bare small", style: { padding: 0, minHeight: 0, color: "var(--ac-ink)" }, onclick: () => askTitle(g) }, "별명 바꾸기") : null)),
     ln("체력", m.hp, m.hpMax), ln("기력", m.mp, m.mpMax, "mp"), ln("경험", m.xp, needXp(m.lv), "xp"),
     m.pts ? h("p", { class: "small", style: { marginTop: "11px", color: "var(--ac-ink)", fontWeight: 600 } }, `올릴 능력치를 골라 주세요 (${m.pts}번)`) : null,
     h("div", { class: "st4 num" }, STATS.map((n, i) => m.pts && !busy ? h("button", { "aria-label": n + " 올리기", onclick: () => spendPt(g, i) }, h("b", {}, m.st[i] + "+"), n) : h("div", {}, h("b", {}, m.st[i]), n))),
-    C.sk.map(k => h("div", { class: "small", style: { marginTop: "9px", lineHeight: 1.45 } }, h("b", { style: { fontWeight: 600 } }, k[0]), h("span", { class: "muted" }, ` 기력 ${k[1]} · ${k[2]}`))));
+    m.sk.length ? m.sk.map(k => h("div", { class: "small", style: { marginTop: "9px", lineHeight: 1.45 } }, h("b", { style: { fontWeight: 600 } }, k.name), h("span", { class: "muted" }, ` 기력 ${k.cost} · ${effText(k)}`))) : h("p", { class: "small muted", style: { marginTop: "9px" } }, "아직 익힌 기술이 없어요. 배우거나 겪으면서 생겨요."));
   return h("div", {}, big ? [mates.map(mate), h("div", { class: mates.length ? "sheet" : "" }, me)] : [me, mates.length ? h("div", { class: "sheet" }, mates.map(mate)) : null]);
+}
+function askTitle(g) {
+  const inp = h("input", { type: "text", maxlength: 30, value: g.s.me.title.name, "aria-label": "별명" }), bg = modal("별명 바꾸기", h("div", {}, g.s.me.title.desc ? h("p", { class: "small muted", style: { marginBottom: "10px" } }, g.s.me.title.desc) : null, inp, h("p", { class: "small muted", style: { margin: "10px 0 14px" } }, "비우면 별명 없이 다녀요."), h("button", { class: "pri", onclick: () => { const n = inp.value.trim(); g.s.me.title = { name: n, desc: n ? g.s.me.title.desc : "" }; g.s.notes.push(n ? `사람들이 ${J(g.persona.name, "을", "를")} 부르는 이름이 바뀌었다: ${n}` : `${g.persona.name}의 별명은 더 불리지 않는다.`); save(g); bg.remove(); render(); } }, "저장")));
 }
 function tabsPane(g, tabs) {
   const cur = tabs.includes(UI.tab) ? UI.tab : tabs[0], s = g.s, lock = !!busy || g.stale;
@@ -1149,6 +1228,7 @@ function tabsPane(g, tabs) {
   if (cur === "가방") body = h("div", {}, h("div", { class: "row num", style: { marginBottom: "6px" } }, h("span", { class: "muted" }, goldName(g)), h("b", {}, s.me.gold)), s.bag.map(x => h("div", { class: "it" }, h("div", { class: "row" }, h("b", { class: "grow" }, x.name, x.n > 1 ? h("span", { class: "muted num" }, " ×" + x.n) : null), h("span", { class: "small muted num" }, itemInfo(x))), x.desc ? h("div", { class: "small muted" }, x.desc) : null,
     h("div", { class: "btns" }, x.kind === "use" ? h("button", { class: "sm", disabled: lock, onclick: () => bagUse(g, x) }, "쓰기") : null, x.kind === "weapon" || x.kind === "armor" ? h("button", { class: "sm", disabled: lock || isEq(g, x) || !!s.battle, onclick: () => { s.me.eq[x.kind] = x.id; s.notes.push(`${J(g.persona.name, "이", "가")} ${J(x.name, "을", "를")} 갖췄다.`); save(g); render(); } }, isEq(g, x) ? "쓰는 중" : "바꿔 끼기") : null, s.shop && !isEq(g, x) ? h("button", { class: "sm", disabled: lock, onclick: () => sell(g, x) }, `팔기 ${sellPrice(x)}`) : null))), !s.bag.length ? h("p", { class: "muted" }, "비었어요.") : null);
   if (cur === "퀘스트") { const o = { on: 0, done: 1, fail: 2 }; body = h("div", {}, s.quests.slice().sort((a, b) => o[a.state] - o[b.state]).map(q => h("div", { class: "it" + (q.state !== "on" ? " done" : "") }, h("b", {}, q.name), h("div", { class: "small muted" }, q.state === "done" ? "끝냈어요" : q.state === "fail" ? "실패했어요" : q.goal))), !s.quests.length ? h("p", { class: "muted" }, "아직 맡은 일이 없어요.") : null); }
+  if (cur === "인물") body = h("div", {}, s.folk.slice().reverse().map(x => h("div", { class: "it" }, h("b", {}, x.name), x.face ? h("div", { class: "small muted" }, x.face) : null, x.known && x.truth ? h("div", { class: "small", style: { marginTop: "4px", color: "var(--ac-ink)" } }, x.truth) : null)), !s.folk.length ? h("p", { class: "muted" }, "만난 사람이 여기에 적혀요. 겉모습만 믿지는 마세요.") : null);
   if (cur === "일지") body = h("div", {}, s.log.slice().reverse().map(l => h("div", { class: "lg" }, h("span", { class: "muted small" }, `${l.day}일 ${PHASES[l.phase] || ""}`), h("span", {}, l.t))), !s.log.length ? h("p", { class: "muted" }, "모험이 진행되면 한 줄씩 적혀요.") : null);
   return h("div", {}, h("div", { class: "tabs", role: "tablist" }, tabs.map(t => h("button", { role: "tab", "aria-selected": t === cur ? "true" : "false", class: t === cur ? "sel" : "", onclick: () => redo(t) }, t))), body);
 }
@@ -1199,7 +1279,7 @@ const waitDot = () => h("div", { class: "wait" }, h("i", {}), "이야기를 쓰�
 function follow() { const st = $("#story"); if (!st || st.scrollTop < UI.auto - 30) return; const u = [...st.querySelectorAll(".me")].at(-1), room = u ? u.offsetTop - st.offsetTop - 14 : 0; if (st.scrollTop < room) st.scrollTop = Math.min(room, st.scrollHeight); UI.auto = st.scrollTop; }
 function paintLive() { const l = $("#live"); if (!l) return; l.replaceChildren(...(UI.live ? prose(UI.g, UI.live) : [waitDot()])); follow(); }
 function actView(g) {
-  const s = g.s, b = s.battle, last = g.msgs.at(-1), write = !b || g.cfg.battle !== "btn", btn = b && g.cfg.battle !== "text", C = CLASSES[g.cfg.cls];
+  const s = g.s, b = s.battle, last = g.msgs.at(-1), write = !b || g.cfg.battle !== "btn", btn = b && g.cfg.battle !== "text";
   if (busy) return h("div", { class: "act" }, h("button", { style: { width: "100%", display: "flex", justifyContent: "center", gap: "6px" }, onclick: () => ctl?.abort() }, ic("stop"), "멈추기"));
   if (g.stale) return h("div", { class: "act" }, h("button", { style: { width: "100%" }, onclick: () => go("home") }, "처음 화면으로"));
   if (!last) return h("div", { class: "act" }, h("button", { class: "pri", style: { width: "100%" }, onclick: () => turn(g, { open: true }) }, "모험 시작"));
@@ -1214,7 +1294,7 @@ function actView(g) {
   const uses = s.bag.filter(x => x.kind === "use");
   return h("div", { class: "act" },
     b ? h("div", { class: "ens num" }, b.en.map(e => h("button", { class: "en" + (e.hp ? "" : " dead") + (btn && e.hp && (alive(b).find(x => x.id === b.target) || alive(b)[0]).id === e.id ? " on" : ""), disabled: !e.hp, onclick: () => { b.target = e.id; render(); } }, h("div", { style: { display: "flex", flexWrap: "wrap", columnGap: "8px", alignItems: "baseline", marginBottom: "3px" } }, h("span", { class: "nm", style: { marginRight: "auto" } }, e.name), h("span", { class: "small muted" }, e.hp ? `${e.hp}/${e.hpMax}` : "쓰러짐")), bar(e.hp, e.hpMax), e.charge && e.hp ? h("div", { class: "ch1" }, "큰 공격 준비 중") : e.stun && e.hp ? h("div", { class: "small muted" }, "멈춤") : null))) : null,
-    btn ? h("div", { class: "bbtn num" }, h("button", { class: "pri", onclick: () => act(g, { type: "attack" }) }, "공격"), C.sk.map((k, i) => h("button", { title: k[2], disabled: s.me.mp < k[1], onclick: () => act(g, { type: "skill", i }) }, k[0], h("small", {}, `기력 ${k[1]}`))), h("button", { title: "피해 절반, 기력 2 회복", onclick: () => act(g, { type: "guard" }) }, "방어"), h("button", { disabled: !uses.length, onclick: () => pickItem(g, uses) }, "물건"), h("button", { onclick: () => act(g, { type: "flee" }) }, "도망")) : null,
+    btn ? h("div", { class: "bbtn num" }, h("button", { class: "pri", onclick: () => act(g, { type: "attack" }) }, "공격"), s.me.sk.map((k, i) => h("button", { title: effText(k), disabled: s.me.mp < k.cost, onclick: () => act(g, { type: "skill", i }) }, k.name, h("small", {}, `기력 ${k.cost}`))), h("button", { title: "피해 절반, 기력 2 회복", onclick: () => act(g, { type: "guard" }) }, "방어"), h("button", { disabled: !uses.length, onclick: () => pickItem(g, uses) }, "물건"), h("button", { onclick: () => act(g, { type: "flee" }) }, "도망")) : null,
     chs.length ? h("div", { class: "chs" }, chs.map(c => h("button", { class: "ch", onclick: () => pick(c) }, h("span", {}, c.text), c.stat ? h("span", { class: "tag num" }, `${c.stat} ${chance(g, c.stat, c.dc)}%`) : null))) : null,
     write ? h("div", { class: "say-in" }, ta, h("button", { class: "pri", "aria-label": "보내기", onclick: send }, ic("send"))) : null);
 }
@@ -1277,7 +1357,21 @@ async function runSelfTest() {
       await T("오류가 나면 행동은 남고 다시 보낼 수 있음", async () => { const g = fresh(), f = doFetch; doFetch = async () => new Response('{"error":{"message":"no"}}', { status: 401 }); await turn(g, { open: true }); ok(UI.err.includes("키")); eq(g.msgs.length, 1); doFetch = f; answer = say("ㄱ", {}); await reply(g); eq(g.msgs.length, 2); });
       await T("버튼 전투: AI 안 부르고 끝까지", async () => { const g = fresh(); answer = say("쥐 떼!", { battle: { enemies: [{ name: "큰쥐", rank: "약함", n: 2 }], lines: { "루나": { attack: "간다!", win: "쉽네" } } }, choices: [{ text: "x" }] }); await turn(g, { open: true }); ok(g.s.battle && !g.s.choices.length); const n = calls.length; let k = 0; while (g.s.battle && k++ < 60) act(g, { type: "attack" }); ok(!g.s.battle); eq(calls.length, n); const m = g.msgs.at(-1); ok(m.end && m.lines.some(x => x.who === "루나")); ok(g.s.notes.some(x => x.includes("전투 결과"))); await turn(g, { cont: true }); ok(calls.at(-1).b.messages.at(-1).content.includes("전투 결과")); eq(g.s.notes.length, 0); });
       await T("글 전투: 결과를 AI에 주고, AI가 전투 중 값을 못 바꿈", async () => { const g = fresh({ battle: "text" }); answer = say("곰!", { battle: { enemies: [{ name: "곰", rank: "보스" }] } }); await turn(g, { open: true }); answer = say("휘두른다", { gold: 30, choices: [{ text: "막는다", stat: "힘" }] }); await turn(g, { text: "검을 휘두른다" }); eq([g.s.me.gold, g.s.choices[0].stat], [20, undefined]); ok(calls.at(-1).b.messages.at(-1).content.includes("이번 차례 전투 결과")); eq(guessAct(g, "강타를 날린다").type, "skill"); eq(guessAct(g, "뒤로 도망친다").type, "flee"); eq(guessAct(g, "방패로 막아 낸다").type, "guard"); });
-      await T("전투 균형: 직업마다 이길 만함", async () => { const out = {}; for (const cls of Object.keys(CLASSES)) for (const lv of [1, 5]) { let w = 0; for (let i = 0; i < 300; i++) { const g = fresh({ cls }); if (lv > 1) { gainXp(g, Array.from({ length: lv - 1 }, (_, j) => needXp(j + 1)).reduce((a, b) => a + b), []); g.s.me.st[STATS.indexOf(CLASSES[cls].main)] += lv - 1; } startBattle(g, { enemies: [{ name: "적", rank: "보통", n: 2 }] }); let r, k = 0; do r = battleRound(g, { type: g.s.me.mp >= 3 && k++ % 2 === 0 && cls !== "bard" ? "skill" : "attack", i: 0 }); while (!r.end); if (r.end === "win") w++; } out[cls + lv] = Math.round(w / 3); ok(w / 300 > .7, `${cls} 레벨${lv} 승률 ${w / 300}`); } console.log("보통 적 둘 승률(%)", out); });
+      await T("전투 균형: 직업마다 이길 만함", async () => { const out = {}; for (const cls of Object.keys(CLASSES)) for (const lv of [1, 5]) { let w = 0; for (let i = 0; i < 300; i++) { const g = fresh({ cls }); if (lv > 1) { gainXp(g, Array.from({ length: lv - 1 }, (_, j) => needXp(j + 1)).reduce((a, b) => a + b), []); g.s.me.st[Math.max(0, STATS.indexOf(CLASSES[cls].main))] += lv - 1; } startBattle(g, { enemies: [{ name: "적", rank: "보통", n: 2 }] }); let r, k = 0; do r = battleRound(g, { type: g.s.me.mp >= 3 && k++ % 2 === 0 && cls !== "bard" ? "skill" : "attack", i: 0 }); while (!r.end); if (r.end === "win") w++; } out[cls + lv] = Math.round(w / 3); ok(w / 300 > .7, `${cls} 레벨${lv} 승률 ${w / 300}`); } console.log("보통 적 둘 승률(%)", out); });
+      await T("직업 없이 시작: 기술은 배워서, 능력은 써서, 별명은 한 일로", async () => {
+        const g = fresh({ cls: "none", knack: "응급 처치" }), m = g.s.me, sys = systemPrompt(g); eq([m.sk.length, m.title.name, callName(g), m.st.join("")], [0, "", "", "1111"]); ok(sys.includes("정해진 직업이 없다") && sys.includes("응급 처치") && !sys.includes("직업: "));
+        applyOps(g, { title: { name: "객잔의 혀" } }); eq(m.title.name, "", "처음부터 별명은 안 됨"); let fx = applyOps(g, { learn: { name: "세 치 혀", kind: "제압", desc: "말로 얼어붙게 한다" } }); ok(fx.some(x => x.t.includes("익힘"))); applyOps(g, { learn: { name: "나", kind: "강타" } }); applyOps(g, { learn: { name: "다", kind: "강타" } }); eq([m.sk.length, m.sk[0].eff], [2, "charm"], "레벨 1은 둘까지"); ok(g.s.notes.some(x => x.includes("[앱] 다")));
+        applyOps(g, { learn: { name: "라", kind: "신의 힘" } }); applyOps(g, { learn: "글자" }); eq(m.sk.length, 2); m.lv = 2; applyOps(g, { title: { name: "객잔의 혀", desc: "말로 버텨서" } }); eq(callName(g), "객잔의 혀"); ok(stateText(g).includes("객잔의 혀") && stateText(g).includes("세 치 혀"));
+        fx = []; for (let i = 0; i < 4; i++) practice(g, { stat: "매력" }, fx); eq([m.st[3], fx.length], [2, 1]); startBattle(g, { enemies: [{ name: "적", rank: "보통" }] }); eq(guessAct(g, "세 치 혀로 구슬린다"), { type: "skill", i: 0 }); ok(battleRound(g, { type: "skill", i: 0 }).lines[0].t.includes("세 치 혀"));
+        const old = clone(fresh()); delete old.s.me.sk; delete old.s.me.title; delete old.s.folk; delete old.s.moves; const o = normAdv(old); eq([o.s.me.sk.map(k => k.name).join(), callName(o)], ["강타,버티기", "전사"], "예전 모험은 그대로");
+      });
+      await T("숨은 정체: AI에게만 알리고, 들키면 보여 줌", async () => {
+        const g = fresh({ cls: "none" }); answer = say("주인이 잔을 닦는다.", { people: [{ name: "객잔 주인", face: "허리 굽은 노인", truth: "은퇴한 천하제일검", now: "조용히 살고 싶다" }], moves: [{ name: "표물 바꿔치기", now: "표국이 숨기는 중", end: "표국이 문을 닫는다" }], choices: [] }); await turn(g, { open: true }); ok(calls.at(-1).b.messages.at(-1).content.includes("씨앗: "));
+        const doc = () => tabsPane(g, ["인물"]).textContent; ok(doc().includes("허리 굽은 노인") && !doc().includes("천하제일검"), "화면에 정체가 보임"); ok(!g.msgs[1].text.includes("천하제일검")); applyOps(g, { people: [{ name: "객잔 주인", truth: "그냥 노인" }] }); eq(g.s.folk[0].truth, "은퇴한 천하제일검", "정체는 안 바뀜");
+        answer = say("ㄱ", {}); await turn(g, { text: "제자로 받아 달라고 한다" }); let c = calls.at(-1).b.messages.at(-1).content; ok(c.includes("숨은 정체(아직 모름") && c.includes("천하제일검") && c.includes("[세상의 주사위]") && c.includes("표국이 문을 닫는다")); const om = g.msgs.at(-2).omen; await regen(g); eq(g.msgs.at(-2).omen, om, "다시 받아도 같은 주사위");
+        const fx = applyOps(g, { reveal: ["객잔 주인", "모르는 사람"] }); eq(fx.filter(x => x.t.includes("정체")).length, 1); ok(doc().includes("천하제일검")); eq(applyOps(g, { reveal: ["객잔 주인"] }).length, 0);
+        RND = () => .5; for (let i = 0; i < 4; i++) applyOps(g, { pass: 4 }); RND = keep.RND; eq(g.s.moves[0].step, 4); ok(g.s.notes.at(-1).includes("터졌다")); applyOps(g, { moves: [{ name: "표물 바꿔치기", state: "끝" }] }); eq(g.s.moves.length, 0); applyOps(g, { people: "x", moves: 3, reveal: { a: 1 }, title: "t" }); eq(normAdv(clone(g)).s.folk[0].known, true);
+      });
       await T("져도 모험은 이어짐", async () => { const g = fresh(); startBattle(g, { enemies: [{ name: "용", rank: "보스", n: 4 }] }); g.s.me.hp = 1; let r; do r = battleRound(g, { type: "attack" }); while (!r.end); eq(r.end, "lose"); ok(g.s.me.hp > 1 && !g.s.battle && g.s.me.gold === 15); });
       await T("레벨 업·장비·가게", async () => { const g = fresh(), fx = []; gainXp(g, 30, fx); eq([g.s.me.lv, g.s.me.pts, g.s.me.hpMax], [2, 1, 39]); spendPt(g, 0); eq(g.s.me.st[0], 4); applyOps(g, { shop: { name: "잡화점", items: [{ name: "약초", kind: "use", tier: 1 }] } }); const x = g.s.shop.items[0]; buy(g, x); eq(g.s.me.gold, 8); buy(g, x); eq(g.s.me.gold, 8, "돈 모자람"); ok(g.s.bag.some(i => i.name === "약초")); });
       await T("내보내기: 키·잠긴 설정 없음, 불러오면 새로 하나", async () => { const g = fresh(); await save(g); g.card.locked = true; const t = JSON.stringify(advFile(g)); ok(!t.includes("비밀키") && !t.includes("놀리는")); const n = await importAdv(t); ok(n.id !== g.id); let bad = 0; try { await importAdv("{}"); } catch { bad = 1; } eq(bad, 1); });

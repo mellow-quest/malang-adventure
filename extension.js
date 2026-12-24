@@ -1,6 +1,6 @@
 /* 말랑 모험 실리태번 확장: 마법봉 메뉴에 단추를 달고, 누르면 게임을 화면 가득 연다.
    캐릭터·채팅·페르소나·AI 연결은 게임(index.html)이 실리태번 화면에서 직접 읽는다. 실리태번 자료는 고치지 않는다. */
-const VER = "2026122406";
+const VER = "2026122407";
 const page = new URL("./index.html?v=" + VER, import.meta.url).href;
 let box = null;
 
