@@ -6,6 +6,8 @@
 - **이 세계의 그 사람:** 나만 원래 사이를 기억해요. 호감을 쌓아 동료로 만들어요.
 - **인물과 관계만:** 긴 카드에서 세계관과 지침은 빼고 사람과 서사만 데려와요.
 
+**바로 열기:** https://mellow-quest.github.io/malang-adventure/
+
 ## 실리태번에서 쓰기 (자동 연결)
 
 1. 실리태번 위쪽의 확장(블록 모양) → **Install extension**
@@ -18,7 +20,7 @@
 
 ## 실리태번 없이 쓰기
 
-이 화면의 초록색 **Code → Download ZIP**으로 받아 압축을 푼 뒤, `index.html`을 브라우저로 열고 **AI 연결**에 자기 API 키를 넣어요. Claude, 구글, OpenAI, OpenRouter를 쓸 수 있어요.
+https://mellow-quest.github.io/malang-adventure/ 를 열고 **AI 연결**에 자기 API 키를 넣어요. Claude, 구글, OpenAI, OpenRouter를 쓸 수 있어요.
 
 **파일 넣기**로 넣을 수 있는 것:
 
@@ -28,6 +30,8 @@
 - 저장해 둔 모험
 
 카드 없이 캐릭터를 직접 만들 수도 있어요.
+
+파일로 받아 두고 싶으면 초록색 **Code → Download ZIP**으로 받아 압축을 푼 뒤 `index.html`을 열어요. 링크로 연 것과 저장 칸이 달라서 모험은 따로 저장돼요.
 
 ## 알아 두기
 

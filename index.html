@@ -183,12 +183,12 @@ h1,h2,h3,p{margin:0}
 <div id="app"></div>
 <script>
 "use strict";
-/* 말랑 모험: 말랑챗의 캐릭터 카드·대화 프로필로 노는 RPG 채팅.
-   - 말랑챗 저장소("story-preview")는 읽기만 한다. 게임 저장은 따로("malang-game").
+/* 말랑 모험: 본편의 캐릭터 카드·대화 프로필로 노는 RPG 채팅.
+   - 본편 저장소("main-app")는 읽기만 한다. 게임 저장은 따로("malang-game").
    - AI는 이야기만 쓰고, 주사위·체력·돈·레벨·전투 계산은 전부 여기서 한다.
-   - API 키는 말랑챗에 넣어 둔 걸 그때그때 읽어서 쓰고(나눠 주는 판은 그 브라우저의 "conn" 칸에만 저장, 실리 판은 키를 아예 안 만짐), 모험 저장·내보내기에는 절대 넣지 않는다. */
+   - API 키는 본편에 넣어 둔 걸 그때그때 읽어서 쓰고(나눠 주는 판은 그 브라우저의 "conn" 칸에만 저장, 실리 판은 키를 아예 안 만짐), 모험 저장·내보내기에는 절대 넣지 않는다. */
 const GAME_VER = 2026122406;
-/* 판 구분: malang = 말랑챗 옆(/game), share = 남에게 나눠 주는 판(말랑챗과 안 이어짐), st = 나눠 준 판이 실리태번 확장으로 열렸을 때.
+/* 판 구분: malang = 본편 옆(/game), share = 남에게 나눠 주는 판(본편과 안 이어짐), st = 나눠 준 판이 실리태번 확장으로 열렸을 때.
    share/build.mjs가 아래 한 줄만 "share"로 바꿔 나눠 줄 판을 만든다 */
 const EDITION = "share";
 let STP = null; try { if (EDITION === "share" && parent !== window && typeof parent.SillyTavern?.getContext === "function") STP = parent; } catch {} // 실리태번 화면 (같은 주소일 때만)
@@ -232,7 +232,7 @@ function modal(title, body, sheet) {
 
 /* ========== 저장소 ========== */
 const rq = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-let DB = { // 게임 저장 (말랑챗과 다른 상자)
+let DB = { // 게임 저장 (본편과 다른 상자)
   db: null,
   async open() {
     const r = indexedDB.open("malang-game", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv");
@@ -246,23 +246,23 @@ let DB = { // 게임 저장 (말랑챗과 다른 상자)
 };
 const memDB = () => { const m = new Map(); return { get: async k => m.has(k) ? clone(m.get(k)) : undefined, keys: async () => [...m.keys()], set: async (k, v) => { m.set(k, clone(v)); }, del: async k => { m.delete(k); } }; };
 
-/* 말랑챗 읽기 전용 다리. 쓰기 거래("readwrite")를 아예 열지 않는다 */
+/* 본편 읽기 전용 다리. 쓰기 거래("readwrite")를 아예 열지 않는다 */
 const M = {
   state: null, img: {}, at: 0,
   async open() {
     return new Promise(ok => {
-      const r = indexedDB.open("story-preview"); let fresh = false;
-      r.onupgradeneeded = e => { fresh = true; e.target.transaction.abort(); }; // 말랑챗을 안 쓴 브라우저: 빈 상자를 만들지 않고 취소
+      const r = indexedDB.open("main-app"); let fresh = false;
+      r.onupgradeneeded = e => { fresh = true; e.target.transaction.abort(); }; // 본편을 안 쓴 브라우저: 빈 상자를 만들지 않고 취소
       r.onsuccess = () => { if (fresh || !r.result.objectStoreNames.contains("kv")) { r.result.close(); ok(null); } else ok(r.result); };
       r.onerror = e => { e.preventDefault(); ok(null); };
     });
   },
   async load() {
-    if (ED === "st") return SV.load(); if (ED === "share") { this.state = null; return; } // 나눠 주는 판은 말랑챗 저장소를 열지도 않음
+    if (ED === "st") return SV.load(); if (ED === "share") { this.state = null; return; } // 나눠 주는 판은 본편 저장소를 열지도 않음
     try {
       const db = await this.open(); if (!db) { this.state = null; return; }
       this.state = await rq(db.transaction("kv", "readonly").objectStore("kv").get("state")) || null; db.close(); this.at = Date.now();
-    } catch (e) { console.warn("말랑챗 읽기 실패", e); }
+    } catch (e) { console.warn("본편 읽기 실패", e); }
   },
   async pics(refs) { // "img:아이디" → 그림 데이터
     const need = [...new Set(refs)].filter(r => str(r).startsWith("img:") && !this.img[r]); if (!need.length) return;
@@ -301,7 +301,7 @@ function stCard(raw, id, img, book) {
     examples: stClean(d.mes_example).split(/<START>/i).map(t => ({ char: t.trim() })), starts: [d.first_mes, ...arr(d.alternate_greetings)].filter(t => str(t).trim()).map((t, i) => ({ id: "g" + i, name: i ? `다른 인사 ${i}` : "첫 인사", prologue: stClean(t) })), keywords: book || bookRows(d.character_book?.entries) });
   return { ...c, st: true };
 }
-// 실리 채팅(첫 줄은 정보, 나머지는 말) → 말랑챗 채팅과 같은 모양
+// 실리 채팅(첫 줄은 정보, 나머지는 말) → 본편 채팅과 같은 모양
 function stChat(lines, id, cardId, title) {
   const ms = objs(lines).filter(m => typeof m.mes === "string" && m.mes.trim() && !/^SillyTavern System$/i.test(str(m.name))), sum = [...ms].reverse().find(m => str(m.extra?.memory).trim()), who = {}; if (!ms.length) return null;
   ms.forEach(m => { if (!m.is_user) who[str(m.name)] = (who[str(m.name)] || 0) + 1; }); const at = Date.parse(ms.at(-1).send_date);
@@ -398,7 +398,7 @@ const SV = {
 };
 const fullChat = async (cardId, id) => { const c = M.chats(cardId).find(x => x.id === id); return c?.far ? SV.chat(c) : c; };
 
-/* 게임에서 직접 만든 캐릭터·내 프로필 (게임 저장소에만 있음. 말랑챗에는 안 씀) */
+/* 게임에서 직접 만든 캐릭터·내 프로필 (게임 저장소에만 있음. 본편에는 안 씀) */
 let OWN = { card: [], me: [] };
 const CARD_FIELDS = [
   ["기본", [["age", "나이와 성별", "예: 27살 남자", 1], ["look", "외관", "예: 큰 키, 젖은 듯한 검은 머리, 왼손에 흉터. 늘 긴 외투를 입는다", 3]]],
@@ -485,7 +485,7 @@ function normAdv(g) {
   g.msgs = objs(g.msgs); g.spent = { calls: 0, in: 0, out: 0, usd: 0, ...g.spent };
   return g;
 }
-// 말랑챗에서 카드·프로필을 고쳤으면 새 내용으로 (지워졌으면 베껴 둔 걸로 계속)
+// 본편에서 카드·프로필을 고쳤으면 새 내용으로 (지워졌으면 베껴 둔 걸로 계속)
 function refreshFromMalang(g) {
   const c = allCards().find(x => x.id === g.card.id), p = allPersonas().find(x => x.id === g.persona.id);
   if (c) { const mate = g.s.party.find(x => x.card); if (mate) mate.name = c.name; g.card = c; } if (p) g.persona = p;
@@ -501,7 +501,7 @@ const isShift = g => g.cfg.role === "mate" && coreKind(g.cfg) === "shift";
 const isAu = g => g.cfg.role === "mate" && coreKind(g.cfg).startsWith("au");
 const mates = g => g.s.party.filter(p => !p.away); // away: 알지만 아직 일행이 아닌 사람
 const useCore = g => g.cfg.role === "mate" && g.cs.src === "core" && !!str(g.cs.core?.text).trim();
-// 말랑챗 채팅의 기억(없으면 최근 대화)을 글로
+// 본편 채팅의 기억(없으면 최근 대화)을 글로
 function chatText(c) {
   if (!c) return ""; const m = c.mem && typeof c.mem === "object" ? c.mem : {}, tx = a => arr(a).map(x => typeof x === "string" ? x : str(x?.text)).filter(t => t.trim()), out = [], add = (t, b, n) => { b = str(b).trim(); if (b) out.push(`## ${t}\n${b.length > n ? b.slice(-n) : b}`); };
   add("관계", objs(m.bonds).map(b => `${str(b.from)} → ${str(b.to)}: ${[arr(b.kinds).join("·"), str(b.word), str(b.stage) && "지금 " + b.stage, str(b.call) && "호칭 " + b.call].filter(Boolean).join(", ")}`).join("\n"), 3000);
@@ -834,7 +834,7 @@ function parseReply(t) {
 }
 const storyOnly = t => t.replace(/<game>[\s\S]*$/i, "").replace(/<check\b[^>]*>/gi, "").replace(/<\/?[a-z]*[^>]{0,60}$/i, "").replace(/\{\{img::[^}]*\}\}/g, "").replace(/```\s*$/, "").trim();
 
-/* ========== AI 부르기 (말랑챗에 넣어 둔 연결·키·모델을 읽어서 씀) ========== */
+/* ========== AI 부르기 (본편에 넣어 둔 연결·키·모델을 읽어서 씀) ========== */
 let CFG = { prov: "", model: "", dark: "" };
 const PROV = { openrouter: "OpenRouter", anthropic: "Claude", openai: "OpenAI", vertex: "구글 버텍스", google: "구글 AI 스튜디오" };
 const BUD = { off: 0, low: 1024, medium: 4000, high: 8000 };
@@ -843,7 +843,7 @@ let CONN = { provider: "anthropic", keys: {}, models: {}, effort: "low" }; // �
 function useModel() { if (ED === "st") return SV.model(); const set = M.set(), prov = CFG.prov && CFG.model && set.keys?.[CFG.prov] ? CFG.prov : set.provider || "anthropic", own = prov === CFG.prov && CFG.model; return { prov, model: str(own ? CFG.model : set.models?.[prov]).trim(), key: str(set.keys?.[prov]) }; }
 async function apiError(r) {
   const raw = await r.text().catch(() => ""); let m = raw; try { const j = JSON.parse(raw); m = (Array.isArray(j) ? j[0] : j).error?.message || raw; } catch {}
-  const f = { 400: "이 모델이 받지 않는 요청이에요.", 401: "API 키가 틀렸거나 만료됐어요. " + (ED === "share" ? "‘AI 연결’" : "말랑챗 설정") + "에서 확인해 주세요.", 402: "API 잔액이 부족해요.", 403: "이 키로는 쓸 수 없는 모델이거나 한도를 다 썼어요.", 404: "모델 이름을 찾을 수 없어요.", 429: "요청이 많거나 한도를 다 썼어요. 잠시 뒤 다시 보내 주세요.", 529: "AI 서버가 붐벼요. 잠시 뒤 다시 보내 주세요." }[r.status] || (r.status >= 500 ? "AI 서버 쪽 문제예요. 잠시 뒤 다시 보내 주세요." : "요청이 실패했어요.");
+  const f = { 400: "이 모델이 받지 않는 요청이에요.", 401: "API 키가 틀렸거나 만료됐어요. " + (ED === "share" ? "‘AI 연결’" : "본편 설정") + "에서 확인해 주세요.", 402: "API 잔액이 부족해요.", 403: "이 키로는 쓸 수 없는 모델이거나 한도를 다 썼어요.", 404: "모델 이름을 찾을 수 없어요.", 429: "요청이 많거나 한도를 다 썼어요. 잠시 뒤 다시 보내 주세요.", 529: "AI 서버가 붐벼요. 잠시 뒤 다시 보내 주세요." }[r.status] || (r.status >= 500 ? "AI 서버 쪽 문제예요. 잠시 뒤 다시 보내 주세요." : "요청이 실패했어요.");
   return new Error(`${f}\n(${r.status}: ${str(m).slice(0, 240)})`);
 }
 async function* sse(res) {
@@ -853,7 +853,7 @@ async function* sse(res) {
 }
 async function callAI({ system, messages, maxOut, onText, signal, sid, names }) {
   if (ED === "st") { if (!useModel().key) throw new Error("실리태번의 AI 연결이 꺼져 있어요. 실리에서 먼저 연결해 주세요."); return SV.ask({ system, messages, maxOut, onText, signal, names }); }
-  const set = M.set(), { prov, model, key } = useModel(); if (!key) throw new Error(ED === "share" ? "AI 연결이 없어요. 처음 화면의 ‘AI 연결’에서 키를 넣어 주세요." : "API 키가 없어요. 말랑챗 설정에 키를 넣으면 여기서도 바로 써요."); if (!model) throw new Error("모델이 정해지지 않았어요. 메뉴에서 골라 주세요.");
+  const set = M.set(), { prov, model, key } = useModel(); if (!key) throw new Error(ED === "share" ? "AI 연결이 없어요. 처음 화면의 ‘AI 연결’에서 키를 넣어 주세요." : "API 키가 없어요. 본편 설정에 키를 넣으면 여기서도 바로 써요."); if (!model) throw new Error("모델이 정해지지 않았어요. 메뉴에서 골라 주세요.");
   const eff = BUD[set.effort] != null ? set.effort : "low", buf = BUD[eff], u = { in: 0, out: 0 }; let text = "", stop = "";
   const emit = t => { if (t) { text += t; onText(text); } };
   const post = async (url, headers, body, fixes = []) => { // 모델이 싫어하는 옵션은 빼고 다시
@@ -970,12 +970,12 @@ async function openAdv(g) { if (busy?.id === g.id) g = busy; else { await M.load
 function homeView() {
   const none = !allCards().length, noKey = !useModel().key;
   return h("div", { class: "page" }, h("div", { class: "in home" },
-    h("div", { class: "row", style: { paddingTop: "14px" } }, ED === "malang" ? h("a", { href: "./", class: "small" }, "말랑챗으로") : ED === "st" ? h("button", { class: "bare", style: { marginLeft: "-10px" }, onclick: leaveST }, ic("back"), "실리로 돌아가기") : h("b", {}, "말랑 모험"), h("span", { class: "grow" }), ED === "share" ? h("button", { class: "bare", onclick: () => connMenu() }, "AI 연결") : null, h("button", { class: "bare", "aria-label": "밝기 바꾸기", onclick: flipDark }, ic("sun"))),
+    h("div", { class: "row", style: { paddingTop: "14px" } }, ED === "malang" ? h("a", { href: "./", class: "small" }, "본편으로") : ED === "st" ? h("button", { class: "bare", style: { marginLeft: "-10px" }, onclick: leaveST }, ic("back"), "실리로 돌아가기") : h("b", {}, "말랑 모험"), h("span", { class: "grow" }), ED === "share" ? h("button", { class: "bare", onclick: () => connMenu() }, "AI 연결") : null, h("button", { class: "bare", "aria-label": "밝기 바꾸기", onclick: flipDark }, ic("sun"))),
     h("h1", {}, UI.list.length ? "어디까지 했더라?" : "내 캐릭터와 떠나는 모험"),
-    h("p", { class: "muted" }, UI.list.length ? "이어 할 모험을 고르거나 새로 떠나요." : ED === "malang" ? "말랑챗 캐릭터를 데려오거나, 여기서 새로 만들어서 떠나요." : ED === "st" ? "실리태번에 있는 캐릭터를 그대로 데려와서 떠나요." : "실리태번 카드를 넣거나, 여기서 새로 만들어서 떠나요."),
+    h("p", { class: "muted" }, UI.list.length ? "이어 할 모험을 고르거나 새로 떠나요." : ED === "malang" ? "본편 캐릭터를 데려오거나, 여기서 새로 만들어서 떠나요." : ED === "st" ? "실리태번에 있는 캐릭터를 그대로 데려와서 떠나요." : "실리태번 카드를 넣거나, 여기서 새로 만들어서 떠나요."),
     h("div", { class: "row wrap", style: { marginTop: "18px" } }, h("button", { class: "pri", onclick: () => { startForm(); go("new"); } }, "새 모험"), h("button", { onclick: pickFiles }, "파일 넣기")),
     h("p", { class: "small muted", style: { marginTop: "9px" } }, "실리태번 카드(PNG·JSON), 채팅(JSONL), 프로필 백업, 저장해 둔 모험을 넣을 수 있어요."),
-    noKey ? h("div", { class: "note", style: { margin: "20px 0 0" } }, h("b", {}, "AI 연결이 아직 없어요."), " ", ED === "malang" ? [h("a", { href: "./" }, "말랑챗"), "의 설정에서 API 키를 한 번 넣으면 여기서도 바로 쓸 수 있어요."] : ED === "st" ? "실리태번에서 AI를 연결하면 여기서도 그대로 써요." : ["가지고 있는 API 키를 한 번 넣으면 돼요.", h("div", { style: { marginTop: "10px" } }, h("button", { class: "sm", onclick: () => connMenu() }, "연결하기"))]) : null,
+    noKey ? h("div", { class: "note", style: { margin: "20px 0 0" } }, h("b", {}, "AI 연결이 아직 없어요."), " ", ED === "malang" ? [h("a", { href: "./" }, "본편"), "의 설정에서 API 키를 한 번 넣으면 여기서도 바로 쓸 수 있어요."] : ED === "st" ? "실리태번에서 AI를 연결하면 여기서도 그대로 써요." : ["가지고 있는 API 키를 한 번 넣으면 돼요.", h("div", { style: { marginTop: "10px" } }, h("button", { class: "sm", onclick: () => connMenu() }, "연결하기"))]) : null,
     none && !UI.list.length ? h("div", { class: "empty" }, "아직 캐릭터가 없어요. 실리태번 카드를 넣거나, 이름과 성격을 적어서 직접 만들 수 있어요.", h("div", { style: { marginTop: "14px" } }, h("button", { onclick: () => { startForm(); openMake("card"); } }, "새 캐릭터 만들기"))) : null,
     h("div", { class: "advs" }, UI.list.map(g => h("div", { class: "advwrap" }, h("button", { class: "adv", onclick: () => openAdv(g) }, pic(g.card.img, g.card.name, ""),
       h("div", { style: { minWidth: 0, paddingRight: "26px" } }, h("h3", { class: "cut" }, g.card.name), h("div", { class: "muted small" }, `${WORLDS[g.cfg.world].name} · ${g.persona.name} · ${CLASSES[g.cfg.cls].name} 레벨 ${g.s.me.lv}`), h("div", { class: "small cut", style: { marginTop: "5px" } }, g.s.log.at(-1)?.t || "아직 시작 전이에요"))),
@@ -1228,10 +1228,10 @@ function playMenu(g) {
   const box = h("div", {}), won = v => "₩" + Math.round(v * num(M.set().krw, 1400)).toLocaleString();
   const draw = () => {
     const sv = ED === "st" ? h("select", { "aria-label": "AI 연결", onchange: async () => { CFG.prov = sv.value ? "st" : ""; CFG.model = sv.value; await DB.set("cfg", CFG); draw(); } }, h("option", { value: "" }, "지금 실리 연결 그대로"), SV.profiles().map(p => h("option", { value: p.id, selected: CFG.prov === "st" && CFG.model === p.id }, p.name))) : null;
-    const keys = M.set().keys || {}, provs = Object.keys(PROV).filter(k => keys[k]), base = M.set(), sel = h("select", { "aria-label": "모델", onchange: async () => { const [p, ...r] = sel.value.split("::"); if (sel.value === "same") { CFG.prov = CFG.model = ""; } else { CFG.prov = p; CFG.model = r.join("::"); } await DB.set("cfg", CFG); draw(); } }, h("option", { value: "same" }, `${ED === "share" ? "AI 연결에서 고른 모델" : "말랑챗과 같게"} (${str(base.models?.[base.provider]) || "없음"})`), provs.map(p => { const l = arr(base.modelCache?.[p]?.list).map(x => [x.id, x.name || x.id]); const own = base.models?.[p]; if (own && !l.some(x => x[0] === own)) l.unshift([own, own]); if (CFG.prov === p && CFG.model && !l.some(x => x[0] === CFG.model)) l.unshift([CFG.model, CFG.model]); return h("optgroup", { label: PROV[p] }, l.map(([id, n]) => h("option", { value: p + "::" + id }, n))); }));
+    const keys = M.set().keys || {}, provs = Object.keys(PROV).filter(k => keys[k]), base = M.set(), sel = h("select", { "aria-label": "모델", onchange: async () => { const [p, ...r] = sel.value.split("::"); if (sel.value === "same") { CFG.prov = CFG.model = ""; } else { CFG.prov = p; CFG.model = r.join("::"); } await DB.set("cfg", CFG); draw(); } }, h("option", { value: "same" }, `${ED === "share" ? "AI 연결에서 고른 모델" : "본편과 같게"} (${str(base.models?.[base.provider]) || "없음"})`), provs.map(p => { const l = arr(base.modelCache?.[p]?.list).map(x => [x.id, x.name || x.id]); const own = base.models?.[p]; if (own && !l.some(x => x[0] === own)) l.unshift([own, own]); if (CFG.prov === p && CFG.model && !l.some(x => x[0] === CFG.model)) l.unshift([CFG.model, CFG.model]); return h("optgroup", { label: PROV[p] }, l.map(([id, n]) => h("option", { value: p + "::" + id }, n))); }));
     sel.value = CFG.prov && CFG.model ? CFG.prov + "::" + CFG.model : "same";
     box.replaceChildren(h("div", { class: "set" }, cfgRows(g.cfg, o => { Object.assign(g.cfg, o); save(g); draw(); render(); }), h("span", {}, sv ? "AI 연결" : "모델"), h("div", {}, sv || sel, sv ? h("div", { class: "small muted", style: { marginTop: "4px" } }, SV.profiles().length ? "실리의 연결 프로필을 고르면 글이 써지는 대로 보여요." : "실리에서 연결 프로필을 만들면 모험용 모델을 따로 고를 수 있어요.") : null)),
-      h("p", { class: "small muted num", style: { margin: "14px 0" } }, `이 모험에서 AI를 ${g.spent.calls}번 불렀어요${g.spent.usd ? ` · 약 ${won(g.spent.usd)}` : ""}. ${ED === "malang" ? "말랑챗의 사용 금액에는 안 더해져요." : ""}`),
+      h("p", { class: "small muted num", style: { margin: "14px 0" } }, `이 모험에서 AI를 ${g.spent.calls}번 불렀어요${g.spent.usd ? ` · 약 ${won(g.spent.usd)}` : ""}. ${ED === "malang" ? "본편의 사용 금액에는 안 더해져요." : ""}`),
       h("div", { class: "row wrap" }, g.cfg.role === "mate" && !g.card.own ? h("button", { onclick: () => { bg.remove(); coreMenu(g); } }, "캐릭터 정보") : null, ED === "share" ? h("button", { onclick: () => { bg.remove(); connMenu(() => render()); } }, "AI 연결") : null, h("button", { onclick: () => exportAdv(g) }, "파일로 저장"), h("button", { onclick: flipDark }, "화면 밝기 바꾸기"), h("button", { onclick: () => { bg.remove(); askDelete(g); }, style: { color: "var(--bad)" } }, "모험 지우기")));
   };
   draw(); const bg = modal("모험 설정", box, true);
@@ -1243,7 +1243,7 @@ function exportAdv(g) { const a = h("a", { href: URL.createObjectURL(new Blob([J
 async function importAdv(text) {
   let d; try { d = JSON.parse(text); } catch { throw new Error("모험 파일이 아니에요."); } if (d?.app !== "malang-game") throw new Error("모험 파일이 아니에요."); const g = normAdv(d.adv);
   if (await DB.get("adv:" + g.id)) g.id = uid(); // 있던 모험을 덮어쓰지 않고 하나 더
-  g.rev = 0; if (g.card.locked && !g.card.setting && !M.cards().some(c => c.id === g.card.id)) throw new Error(ED === "malang" ? "잠긴 캐릭터예요. 이 기기의 말랑챗에 그 캐릭터가 있어야 해요." : "잠긴 캐릭터의 모험이라 여기서는 열 수 없어요."); await save(g); return g;
+  g.rev = 0; if (g.card.locked && !g.card.setting && !M.cards().some(c => c.id === g.card.id)) throw new Error(ED === "malang" ? "잠긴 캐릭터예요. 이 기기의 본편에 그 캐릭터가 있어야 해요." : "잠긴 캐릭터의 모험이라 여기서는 열 수 없어요."); await save(g); return g;
 }
 
 /* ========== 자가 테스트: 콘솔에서 runSelfTest() (진짜 저장·AI는 안 건드림) ========== */
@@ -1283,13 +1283,13 @@ async function runSelfTest() {
       await T("내보내기: 키·잠긴 설정 없음, 불러오면 새로 하나", async () => { const g = fresh(); await save(g); g.card.locked = true; const t = JSON.stringify(advFile(g)); ok(!t.includes("비밀키") && !t.includes("놀리는")); const n = await importAdv(t); ok(n.id !== g.id); let bad = 0; try { await importAdv("{}"); } catch { bad = 1; } eq(bad, 1); });
       await T("다른 탭이 더 진행했으면 덮어쓰지 않음", async () => { const g = fresh(); await save(g); const o = normAdv(await DB.get("adv:" + g.id)); o.s.me.gold = 77; await save(o); await save(g); eq((await DB.get("adv:" + g.id)).s.me.gold, 77); ok(g.stale); });
       await T("긴 모험: 보내는 양이 계속 늘지 않음", async () => { const g = fresh(); answer = say("가".repeat(300), { log: "줄", choices: [] }); await turn(g, { open: true }); for (let i = 0; i < 45; i++) await turn(g, { text: "간다" }); ok(calls.at(-1).b.messages.length <= 32, "메시지 " + calls.at(-1).b.messages.length); eq(calls.at(-1).b.messages[0].role, "user"); ok(g.msgs.filter(m => m.pre).length <= 10); });
-      await T("말랑챗 카드가 바뀌면 따라감, 지워지면 베껴 둔 걸로", async () => { const g = fresh(); M.state.stories[0].name = "루나르"; refreshFromMalang(g); eq([g.card.name, g.s.party[0].name], ["루나르", "루나르"]); M.state.stories = []; refreshFromMalang(g); eq(g.card.name, "루나르"); M.state = mal(); });
+      await T("본편 카드가 바뀌면 따라감, 지워지면 베껴 둔 걸로", async () => { const g = fresh(); M.state.stories[0].name = "루나르"; refreshFromMalang(g); eq([g.card.name, g.s.party[0].name], ["루나르", "루나르"]); M.state.stories = []; refreshFromMalang(g); eq(g.card.name, "루나르"); M.state = mal(); });
       await T("인물·관계만 뽑기: 카드 대신 짧은 글, 채팅 기억도", async () => {
         M.state.chats = [{ id: "h1", storyId: "c1", personaId: "p1", updated: 5, msgs: [{ role: "user", content: "안녕" }], mem: { people: "루나는 하진을 믿는다", facts: [{ text: "등대에서 한 약속" }], bonds: [{ from: "루나", to: "하진", kinds: ["연인"], stage: "다툰 뒤" }] } }]; const before = JSON.stringify(M.state), c = M.cards()[0], p = M.personas()[0], cs = newCs("core"); cs.chatId = "h1";
         answer = "## 인물\n" + "장난스럽지만 겁이 많다. ".repeat(6) + "\n## 함께 겪은 일\n등대에서 한 약속\n<aff>82</aff>"; await getCore(cs, { card: c, persona: p, world: "" }); const q = calls.at(-1).b; ok(q.messages[0].content.includes("등대에서 한 약속") && q.messages[0].content.includes("연인") && q.messages[0].content.includes("놀리는 마법사")); eq(cs.core.aff, 82); ok(!cs.core.text.includes("<aff"));
         const n = calls.length, c2 = newCs("core"); c2.chatId = "h1"; await getCore(c2, { card: c, persona: p, world: "" }); eq([calls.length, c2.core.aff], [n, 82], "두 번째는 AI 안 부름");
         const g = fresh({ cs }); eq(g.s.party[0].aff, 82); answer = say("ㄱ", {}); await turn(g, { open: true }); await turn(g, { text: "탑을 본다" }); const sys = calls.at(-1).b.system[0].text, last = calls.at(-1).b.messages.at(-1).content; ok(sys.includes("겁이 많다") && !sys.includes("놀리는 마법사") && !sys.includes("흐응?") && !last.includes("탑은 잠겨"));
-        g.cs.src = "full"; ok(systemPrompt(g).includes("놀리는 마법사")); g.card.locked = true; ok(!JSON.stringify(advFile(g)).includes("겁이 많다")); eq(JSON.stringify(M.state), before, "말랑챗 그대로"); const o = clone(g); delete o.cs; eq(normAdv(o).cs.src, "full", "예전 모험"); M.state = mal();
+        g.cs.src = "full"; ok(systemPrompt(g).includes("놀리는 마법사")); g.card.locked = true; ok(!JSON.stringify(advFile(g)).includes("겁이 많다")); eq(JSON.stringify(M.state), before, "본편 그대로"); const o = clone(g); delete o.cs; eq(normAdv(o).cs.src, "full", "예전 모험"); M.state = mal();
       });
       await T("차원이동: 기억은 그대로, 이 세계 사람과 섞이지 않음", async () => {
         const g = fresh({ arrive: "shift" }), a = systemPrompt(g); ok(a.includes("# 차원이동") && a.includes("떠나온 원래 세계") && !a.includes("어울리는 처지로 옮긴다")); ok(openText(g).includes("휘말리게")); ok(g.s.bag[0].desc.includes("이 세계에 와서"));
@@ -1302,7 +1302,7 @@ async function runSelfTest() {
         applyOps(g, { join: [{ name: "루나" }] }); eq([!!p.away, s.party.length, mates(g).length], [false, 1, 1]); startBattle(g, { enemies: [{ name: "쥐", rank: "보스" }] }); ok(battleRound(g, { type: "guard" }).lines.some(x => x.t.includes("루나"))); s.battle = null; applyOps(g, { leave: ["루나"] }); eq([p.away, s.party.length], [true, 1]);
         const c = M.cards()[0], me = M.personas()[0], q = coreReq(c, me, "au-murim", null).system; ok(q.includes("## 이 세계에서의 삶") && q.includes("무협 강호") && q.includes("하진만 기억함") && !q.includes("undefined")); ok(normAdv(clone(g)).s.party[0].away);
       });
-      await T("직접 만든 캐릭터: 말랑챗 없이 저장·시작, 뽑기 AI 안 부름", async () => {
+      await T("직접 만든 캐릭터: 본편 없이 저장·시작, 뽑기 AI 안 부름", async () => {
         const st = M.state; M.state = null; eq([allCards().length, allPersonas().length], [0, 0]); const d = await saveOwn("card", { name: " 레온 ", nature: "무뚝뚝", world: "겨울 제국", bond: "나와 소꿉친구", aff: 70, img: "javascript:x" }), me = await saveOwn("me", { name: "하진", info: "여행자" }); await loadOwn(); const c = allCards()[0], p = allPersonas()[0];
         eq([c.name, c.own, c.img, p.name], ["레온", true, "", "하진"]); ok(c.setting.includes("성격: 무뚝뚝") && c.setting.includes("어떤 곳: 겨울 제국") && !c.setting.includes("외관:"));
         const g = fresh({ card: c, persona: p, arrive: "shift" }), a = systemPrompt(g); eq([g.s.party[0].aff, useCore(g)], [70, false]); ok(a.includes("두 사람의 관계 (하진 · 레온)")); ok(a.includes("소꿉친구") && !a.includes("{{user}}"));
@@ -1316,13 +1316,13 @@ async function runSelfTest() {
         const before = JSON.stringify(M.state), r = await importFiles([new File([stLines.map(x => JSON.stringify(x)).join("\n")], "세라 - 첫날.jsonl"), pngOf(stRaw), new File([JSON.stringify({ personas: { "a.png": "유하" }, persona_descriptions: { "a.png": { description: "견습 기사" } } })], "personas.json"), new File(["아무 글"], "x.txt")]);
         eq([r.cards.length, r.chats.length, r.me, r.bad.length, r.lone.length], [1, 1, 1, 1, 0]); const c = allCards().find(x => x.name === "세라"), t = JSON.stringify(c); ok(c.setting.includes("호위 기사") && c.setting.includes("과묵") && c.setting.includes("늘 검을 찬다")); ok(!t.includes("시스템지시") && !t.includes("뒤지시") && !t.includes("숨은 말")); eq([c.starts.length, c.examples.length, c.keywords.length, c.keywords[0].keys], [2, 2, 1, "성,탑"]); ok(c.img.startsWith("data:image/jpeg"));
         const ch = M.chats(c.id)[0], tx = chatText(ch); eq([ch.who, ch.me], ["세라", "하진"]); ok(tx.includes("등대에서 약속") && tx.includes("늦었군. 가자") && !tx.includes("속</think>") && !tx.includes("<b>")); eq(OWN.me[0].info, "견습 기사"); ok(coreReq(c, M.personas()[0], "shift", ch).messages[0].content.includes("{{user}}") === false);
-        await importFiles([pngOf(stRaw)]); eq([FILES.card.length, FILES.chat.length], [1, 1], "다시 넣어도 하나"); const g = fresh({ card: c }); ok(systemPrompt(g).includes("하진의 호위 기사")); eq(JSON.stringify(M.state), before, "말랑챗 그대로"); await dropCard(c.id); eq([FILES.card.length, FILES.chat.length], [0, 0]); await delOwn("me", OWN.me[0].id);
+        await importFiles([pngOf(stRaw)]); eq([FILES.card.length, FILES.chat.length], [1, 1], "다시 넣어도 하나"); const g = fresh({ card: c }); ok(systemPrompt(g).includes("하진의 호위 기사")); eq(JSON.stringify(M.state), before, "본편 그대로"); await dropCard(c.id); eq([FILES.card.length, FILES.chat.length], [0, 0]); await delOwn("me", OWN.me[0].id);
       });
       await T("실리 파일: 긴 채팅은 골라 담고, 주인 모르는 채팅은 따로", async () => {
         const l = Array.from({ length: 900 }, (_, i) => ({ name: i % 2 ? "세라" : "하진", is_user: !(i % 2), mes: i + "번 " + "가".repeat(300) })), c = stChat(l, "a", "b", "긴 채팅"), d = digest(c.msgs); ok(d.length < 40000 && d.includes("0번") && d.includes("899번") && d.includes("드문드문"), d.length); const r = await importFiles([new File([l.slice(0, 4).map(x => JSON.stringify(x)).join("\n")], "모름.jsonl")]); eq([r.lone.length, r.chats.length], [1, 0]);
         ok(!pngCard(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).buffer));
       });
-      await T("나눠 주는 판: 말랑챗은 안 보고 자기 키로", async () => {
+      await T("나눠 주는 판: 본편은 안 보고 자기 키로", async () => {
         const st = M.state; M.state = null; ED = "share"; CONN = { provider: "google", keys: {}, models: {} }; try { eq([M.cards().length, useModel().key], [0, ""]); CONN = { provider: "google", keys: { google: "k1" }, models: { google: "gemini-3.8-flash" }, effort: "low" }; const g = newAdv({ card: stCard(stRaw, "z", ""), persona: pickPersona({ id: "p", name: "하진" }), role: "mate", world: "fantasy", cls: "guard", battle: "mix", diff: "normal", len: "mid" }), f = doFetch; let got; doFetch = async (u, i) => { got = { u, i }; return new Response('data: {"candidates":[{"content":{"parts":[{"text":"글\\n<game>{}</game>"}]}}]}\n\n'); }; await turn(g, { open: true }); doFetch = f; eq(UI.err, ""); ok(got.u.startsWith("https://generativelanguage.googleapis.com/") && got.i.headers["x-goog-api-key"] === "k1"); ok(!JSON.stringify(advFile(g)).includes("k1") && !JSON.stringify(await DB.get("adv:" + g.id)).includes("k1")); } finally { ED = "malang"; M.state = st; }
       });
       await T("실리 확장: 캐릭터·채팅·페르소나·연결 그대로 씀", async () => {
@@ -1342,7 +1342,7 @@ async function runSelfTest() {
 }
 
 /* ========== 시작 ========== */
-document.addEventListener("visibilitychange", async () => { if (document.visibilityState !== "visible" || busy || Date.now() - M.at < 5000 || UI.view === "test") return; await M.load(); if (UI.view === "home" && !busy) render(); }); // 말랑챗 탭에서 키·카드를 고치고 돌아왔을 때
+document.addEventListener("visibilitychange", async () => { if (document.visibilityState !== "visible" || busy || Date.now() - M.at < 5000 || UI.view === "test") return; await M.load(); if (UI.view === "home" && !busy) render(); }); // 본편 탭에서 키·카드를 고치고 돌아왔을 때
 (async () => {
   try { await DB.open(); CFG = { ...CFG, ...(await DB.get("cfg") || {}) }; navigator.storage?.persist?.(); }
   catch (e) { DB = memDB(); toast("이 브라우저에는 저장할 수 없어요. 새로고침하면 사라져요."); }
